@@ -1,0 +1,10 @@
+{
+  "id": "neshan",
+  "name": "Neshan",
+  "faName": "نشان",
+  "category": "maps",
+  "version": "API v4/v5",
+  "lastVerified": "2026-12-06",
+  "officialUrl": "https://platform.neshan.org/docs/api/",
+  "tags": ["maps", "geocoding", "routing", "نشان", "نقشه", "iran"]
+}

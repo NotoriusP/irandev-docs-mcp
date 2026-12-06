@@ -1,0 +1,252 @@
+<p align="center">
+  <img src="assets/banner-fa.png" alt="irandev-docs-mcp — سرور MCP آفلاین برای مستندات سرویس‌های ایرانی" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/NotoriusP/irandev-docs-mcp/releases"><img src="https://img.shields.io/github/v/release/NotoriusP/irandev-docs-mcp" alt="GitHub Release" /></a>
+  <a href="https://github.com/NotoriusP/irandev-docs-mcp/actions/workflows/ci.yml"><img src="https://github.com/NotoriusP/irandev-docs-mcp/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/node-%3E%3D20-brightgreen" alt="Node.js >= 20" />
+  <img src="https://img.shields.io/badge/MCP-stdio-7c3aed" alt="MCP stdio" />
+  <img src="https://img.shields.io/badge/mode-100%25%20offline-0f766e" alt="100% Offline" />
+</p>
+
+# irandev-docs-mcp
+
+**[English](README.md) | [فارسی](README.fa.md)**
+
+سرور MCP محلی و آفلاین برای مستندات سرویس‌های توسعه‌دهندگان ایرانی؛ مثل Context7، اما برای
+APIهای ایرانی و کاملاً روی سیستم خودت.
+
+عامل‌های هوش مصنوعی برای سرویس‌های ایرانی زیاد پیش می‌آید که نام endpoint، پارامتر یا کد خطا را
+از خودشان بسازند: مستندات پراکنده است، بخشی فارسی است و در دادهٔ آموزشی مدل‌ها هم کم پیدا می‌شود.
+`irandev-docs-mcp` این مشکل را با سرو کردن یک کاتالوگ محلی و منظم روی
+[Model Context Protocol](https://modelcontextprotocol.io) حل می‌کند؛ عامل جست‌وجو می‌کند و
+صفحهٔ دقیق را می‌خواند، به جای حدس زدن.
+
+- **آفلاین به‌صورت پیش‌فرض** - مستندات داخل همین مخزن هستند و هنگام شروع در حافظه ایندکس می‌شوند.
+- **جست‌وجوی فارسی‌آگاه** - شکل‌های مختلف حروف عربی/فارسی، ارقام فارسی، نیم‌فاصله، اعراب و
+  فاصله‌های اضافی قبل از امتیازدهی BM25 نرمال می‌شوند.
+- **نسخه‌دار و تاریخ‌دار** - هر سرویس نسخه و تاریخ `lastVerified` دارد.
+- **بدون وابستگی نیتیو** - TypeScript خالص؛ روی ویندوز هم بدون C++ build tools کار می‌کند.
+- **فقط‌خواندنی و بدون کلید** - نه کلید API، نه درخواست بیرونی؛ سرور فقط فایل‌های markdown محلی
+  را می‌خواند.
+
+## سرویس‌های پشتیبانی‌شده
+
+کاتالوگ همراه پروژه ۷ سرویس و ۲۹ تاپیک دارد:
+
+| سرویس                | دسته    | نسخه                  | تاپیک‌ها                                                                  |
+| -------------------- | ------- | --------------------- | ------------------------------------------------------------------------- |
+| ZarinPal (زرین‌پال)   | payment | 4.0                   | `overview`، `payment-request`، `verify-and-inquiry`، `sandbox`، `errors`   |
+| Zibal (زیبال)         | payment | 1.0.0                 | `overview`، `payment-request`، `verify-and-inquiry`، `errors`             |
+| Kavenegar (کاوه‌نگار) | sms     | REST API v1           | `auth-and-overview`، `send-sms`، `verify-lookup`، `errors`                |
+| ArvanCloud (آروان‌کلود) | cloud | CDN API 4.185.1       | `overview`، `cdn-and-dns`، `object-storage`، `errors`                     |
+| Liara (لیارا)         | cloud   | API v1                | `overview`، `apps-and-databases`، `object-storage`، `errors`              |
+| Neshan (نشان)         | maps    | API v4/v5             | `overview`، `geocoding-and-search`، `routing`، `errors`                   |
+| AvalAI (اول‌ای‌آی)     | ai      | OpenAI-compatible v1  | `overview`، `chat-and-responses`، `models-and-providers`، `errors`       |
+
+هر پوشهٔ سرویس یک `meta.json` دارد با شناسه، نام انگلیسی/فارسی، دسته، نسخه، تاریخ
+`lastVerified`، آدرس مستندات رسمی و تگ‌ها؛ به‌علاوه یک فایل markdown برای هر تاپیک.
+
+## ابزارهای MCP
+
+| ابزار           | ورودی                         | کاربرد                                                                                                                              |
+| --------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `list_services` | `category?`                   | لیست همهٔ سرویس‌ها با متادیتا و شناسهٔ تاپیک‌ها. فیلتر اختیاری مثل `payment`، `sms`، `cloud`، `maps` یا `ai`.                          |
+| `search_docs`   | `query`، `service?`، `limit?`  | جست‌وجوی BM25 روی متن نرمال‌شده، سرتیترها و کلیدواژه‌ها. `limit` بین ۱ تا ۲۰ (پیش‌فرض ۵)؛ `service` نتایج را به یک سرویس محدود می‌کند. |
+| `get_doc`       | `service`، `topic`            | متن کامل markdown یک تاپیک، همراه با سرصفحهٔ نسخه و تازگی. شناسهٔ نامعتبر خطایی با لیست گزینه‌های معتبر برمی‌گرداند.                    |
+
+هر سه ابزار فقط‌خواندنی هستند.
+
+## پیش‌نیازها
+
+- Node.js نسخهٔ ۲۰ یا جدیدتر
+- بدون کلید API و بدون دسترسی به شبکه
+
+## نصب
+
+سرور از طریق stdio با MCP صحبت می‌کند، پس آن را داخل کلاینت MCP خودت ثبت می‌کنی. پکیج منتشرشده
+با این فرمان اجرا می‌شود:
+
+```bash
+npx -y irandev-docs-mcp
+```
+
+### OpenCode
+
+در `opencode.json` پروژه یا به‌صورت سراسری در `~/.config/opencode/opencode.jsonc` اضافه کن:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "irandev-docs": {
+        "type": "local",
+        "command": ["npx", "-y", "irandev-docs-mcp"],
+        "timeout": { "startup": 60000 }
+      }
+    }
+  }
+}
+```
+
+در OpenCode نسخهٔ ۲، سرورهای MCP زیر `mcp.servers` قرار می‌گیرند. بلوک `timeout` اختیاری است.
+
+### Claude Desktop
+
+فایل `claude_desktop_config.json` را ویرایش کن (ویندوز:
+`%APPDATA%\Claude\claude_desktop_config.json`، مک:
+`~/Library/Application Support/Claude/claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "irandev-docs": {
+      "command": "npx",
+      "args": ["-y", "irandev-docs-mcp"]
+    }
+  }
+}
+```
+
+بعد از ذخیره، Claude Desktop را دوباره باز کن.
+
+### Cursor
+
+فایل `.cursor/mcp.json` در پروژه، یا `~/.cursor/mcp.json` برای همهٔ پروژه‌ها:
+
+```json
+{
+  "mcpServers": {
+    "irandev-docs": {
+      "command": "npx",
+      "args": ["-y", "irandev-docs-mcp"]
+    }
+  }
+}
+```
+
+### VS Code
+
+یک فایل `.mcp.json` در ریشهٔ workspace بساز (قالب قابل‌حمل `mcpServers`):
+
+```json
+{
+  "mcpServers": {
+    "irandev-docs": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "irandev-docs-mcp"]
+    }
+  }
+}
+```
+
+می‌توانی از Command Palette هم **MCP: Add Server** را اجرا کنی و فرمان را همان‌جا وارد کنی.
+
+### Cline
+
+تنظیمات MCP کلاین را باز کن (`cline_mcp_settings.json`) و این را اضافه کن:
+
+```json
+{
+  "mcpServers": {
+    "irandev-docs": {
+      "command": "npx",
+      "args": ["-y", "irandev-docs-mcp"],
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}
+```
+
+### نکتهٔ ویندوز
+
+اگر کلاینت نتوانست `npx` را اجرا کند (مثلاً خطای `spawn npx ENOENT`)، آن را با `cmd` wrap کن:
+
+```json
+{
+  "command": "cmd",
+  "args": ["/c", "npx", "-y", "irandev-docs-mcp"]
+}
+```
+
+برای آرایهٔ `command` در OpenCode از `["cmd", "/c", "npx", "-y", "irandev-docs-mcp"]` استفاده کن.
+
+### مسیر دلخواه برای مستندات
+
+به‌صورت پیش‌فرض سرور پوشهٔ `docs/` کنار entry point بیلدشده را می‌خواند. با فلگ خط فرمان یا
+متغیر محیطی می‌توانی آن را عوض کنی:
+
+```bash
+npx -y irandev-docs-mcp --docs ./docs
+# یا
+IRANDEV_DOCS_DIR=./docs npx -y irandev-docs-mcp
+```
+
+ترتیب اولویت: `--docs <path>`، سپس `IRANDEV_DOCS_DIR`، سپس `docs/` همراه پکیج و در آخر
+`./docs` در پوشهٔ جاری.
+
+## نمونهٔ پرامپت
+
+> با ابزارهای irandev-docs endpoint مربوط به verify زرین‌پال را پیدا کن. بعد یک تابع TypeScript
+> بنویس که پرداخت را تأیید کند، هم `code=100` و هم `code=101` را مدیریت کند و کدهای خطای
+> مستندشده را نشان بده.
+
+عامل `search_docs` (یا `list_services` و `get_doc`) را صدا می‌زند و از مستندات محلی جواب
+می‌دهد، نه از حدس.
+
+## توسعه
+
+```bash
+npm install
+npm run build
+npm test
+```
+
+اسکریپت‌های موجود:
+
+```bash
+npm run dev        # اجرا از سورس با tsx
+npm run typecheck  # بررسی strict TypeScript (src + tests)
+npm run build      # ساخت dist/
+npm test           # اجرای vitest
+npm run test:watch # vitest در حالت watch
+npm start          # اجرای سرور بیلدشده
+```
+
+اجرای سرور بیلدشده روی پوشهٔ دلخواه مستندات:
+
+```bash
+node dist/index.js --docs ./docs
+```
+
+## ساختار پروژه
+
+```text
+src/     سرور MCP، ابزارها، جست‌وجوی BM25، لودر مستندات، پارس فلگ خط فرمان
+docs/    مستندات همراه پکیج (meta.json + تاپیک‌های markdown)
+tests/   تست‌های vitest و fixtureها
+assets/  تصاویر بنر و لوگو
+dist/    خروجی بیلد (تولیدشده)
+```
+
+## مشارکت
+
+1. پوشهٔ یک سرویس را زیر `docs/<service-id>/` اضافه یا به‌روز کن؛ با `meta.json` و تاپیک‌های
+   markdown که با frontmatter (`title`، `topic`، `keywords`) شروع می‌شوند.
+2. هر endpoint، پارامتر و کد خطا را با مستندات رسمی تطبیق بده و `version` و `lastVerified` را
+   به‌روز کن.
+3. اگر جست‌وجو، لود مستندات یا handlerها را تغییر دادی، تست اضافه یا به‌روز کن.
+4. `npm run typecheck`، `npm run build` و `npm test` را اجرا کن.
+5. pull request بفرست و لینک منابع رسمی را هم بنویس.
+
+برای هر تاپیک یک فایل نگه دار و صفحه‌های طولانی را با سرتیتر `##` تقسیم کن؛ هر بخش `##` یک
+چانک جست‌وجو می‌شود.
+
+## لایسنس
+
+MIT

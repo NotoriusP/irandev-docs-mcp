@@ -1,0 +1,58 @@
+{
+  "name": "irandev-docs-mcp",
+  "version": "0.1.0",
+  "description": "Local-first, offline MCP server that serves clean, versioned documentation for Iranian developer services.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NotoriusP/irandev-docs-mcp.git"
+  },
+  "homepage": "https://github.com/NotoriusP/irandev-docs-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/NotoriusP/irandev-docs-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "documentation",
+    "persian",
+    "farsi",
+    "iran",
+    "search",
+    "bm25",
+    "offline"
+  ],
+  "bin": {
+    "irandev-docs-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "docs",
+    "README.md",
+    "README.fa.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "start": "node dist/index.js",
+    "dev": "tsx src/index.ts",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

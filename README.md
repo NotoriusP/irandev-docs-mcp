@@ -1,0 +1,252 @@
+<p align="center">
+  <img src="assets/banner.png" alt="irandev-docs-mcp — Offline-First MCP Server for Iranian Developer APIs" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/NotoriusP/irandev-docs-mcp/releases"><img src="https://img.shields.io/github/v/release/NotoriusP/irandev-docs-mcp" alt="GitHub Release" /></a>
+  <a href="https://github.com/NotoriusP/irandev-docs-mcp/actions/workflows/ci.yml"><img src="https://github.com/NotoriusP/irandev-docs-mcp/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/node-%3E%3D20-brightgreen" alt="Node.js >= 20" />
+  <img src="https://img.shields.io/badge/MCP-stdio-7c3aed" alt="MCP stdio" />
+  <img src="https://img.shields.io/badge/mode-100%25%20offline-0f766e" alt="100% Offline" />
+</p>
+
+# irandev-docs-mcp
+
+**[English](README.md) | [فارسی](README.fa.md)**
+
+Local-first, offline MCP server that gives AI coding agents accurate, versioned documentation for
+Iranian developer services. Think Context7, but for Iranian APIs, and running entirely on your
+machine.
+
+AI coding agents often invent endpoint names, parameters and error codes for Iranian services:
+the documentation is scattered, partly in Persian, and rarely present in training data.
+`irandev-docs-mcp` fixes that by serving a curated local catalog over the
+[Model Context Protocol](https://modelcontextprotocol.io). The agent searches the docs and reads
+the exact page instead of guessing.
+
+- **Offline by default** - docs live in this repository and are indexed in memory at startup.
+- **Persian-aware search** - Arabic/Persian letter variants, Persian digits, ZWNJ, diacritics and
+  whitespace are normalized before BM25 scoring.
+- **Versioned and dated** - every service declares a version and a `lastVerified` date.
+- **Zero native dependencies** - pure TypeScript, works on Windows without C++ build tools.
+- **Read-only and keyless** - no API keys, no outbound requests; the server only reads local
+  markdown files.
+
+## Supported services
+
+The bundled catalog contains 7 services and 29 topics:
+
+| Service            | Category | Version               | Topics                                                                   |
+| ------------------ | -------- | --------------------- | ------------------------------------------------------------------------ |
+| ZarinPal (زرین‌پال) | payment  | 4.0                   | `overview`, `payment-request`, `verify-and-inquiry`, `sandbox`, `errors`  |
+| Zibal (زیبال)       | payment  | 1.0.0                 | `overview`, `payment-request`, `verify-and-inquiry`, `errors`            |
+| Kavenegar (کاوه‌نگار) | sms     | REST API v1           | `auth-and-overview`, `send-sms`, `verify-lookup`, `errors`               |
+| ArvanCloud (آروان‌کلود) | cloud | CDN API 4.185.1       | `overview`, `cdn-and-dns`, `object-storage`, `errors`                    |
+| Liara (لیارا)       | cloud    | API v1                | `overview`, `apps-and-databases`, `object-storage`, `errors`             |
+| Neshan (نشان)       | maps     | API v4/v5             | `overview`, `geocoding-and-search`, `routing`, `errors`                  |
+| AvalAI (اول‌ای‌آی)   | ai       | OpenAI-compatible v1  | `overview`, `chat-and-responses`, `models-and-providers`, `errors`      |
+
+Each service folder has a `meta.json` with its id, English/Persian name, category, version,
+`lastVerified` date, official URL and tags, plus one markdown file per topic.
+
+## MCP tools
+
+| Tool            | Input                        | What it does                                                                                                                        |
+| --------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `list_services` | `category?`                  | Lists every service with metadata and topic ids. Optional filter such as `payment`, `sms`, `cloud`, `maps` or `ai`.                  |
+| `search_docs`   | `query`, `service?`, `limit?` | BM25 search over normalized text, headings and keywords. `limit` is 1-20 (default 5); `service` restricts results to one service id. |
+| `get_doc`       | `service`, `topic`           | Returns the full markdown of one topic with a version/freshness header. Unknown ids return an error listing valid services/topics.  |
+
+All three tools are read-only.
+
+## Requirements
+
+- Node.js 20 or newer
+- No API key and no network access
+
+## Installation
+
+The server speaks MCP over stdio, so you register it inside your MCP client. The published
+package runs with:
+
+```bash
+npx -y irandev-docs-mcp
+```
+
+### OpenCode
+
+Add it to `opencode.json` in your project or to `~/.config/opencode/opencode.jsonc` globally:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "irandev-docs": {
+        "type": "local",
+        "command": ["npx", "-y", "irandev-docs-mcp"],
+        "timeout": { "startup": 60000 }
+      }
+    }
+  }
+}
+```
+
+OpenCode V2 nests MCP servers under `mcp.servers`. The `timeout` block is optional.
+
+### Claude Desktop
+
+Edit `claude_desktop_config.json` (on Windows: `%APPDATA%\Claude\claude_desktop_config.json`,
+on macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "irandev-docs": {
+      "command": "npx",
+      "args": ["-y", "irandev-docs-mcp"]
+    }
+  }
+}
+```
+
+Restart Claude Desktop after saving the file.
+
+### Cursor
+
+Edit `.cursor/mcp.json` in the project, or `~/.cursor/mcp.json` for every project:
+
+```json
+{
+  "mcpServers": {
+    "irandev-docs": {
+      "command": "npx",
+      "args": ["-y", "irandev-docs-mcp"]
+    }
+  }
+}
+```
+
+### VS Code
+
+Create `.mcp.json` at the workspace root (portable `mcpServers` format):
+
+```json
+{
+  "mcpServers": {
+    "irandev-docs": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "irandev-docs-mcp"]
+    }
+  }
+}
+```
+
+You can also run **MCP: Add Server** from the Command Palette and enter the command there.
+
+### Cline
+
+Open Cline's MCP settings (`cline_mcp_settings.json`) and add:
+
+```json
+{
+  "mcpServers": {
+    "irandev-docs": {
+      "command": "npx",
+      "args": ["-y", "irandev-docs-mcp"],
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}
+```
+
+### Windows note
+
+If a client cannot spawn `npx` (for example `spawn npx ENOENT`), wrap it with `cmd`:
+
+```json
+{
+  "command": "cmd",
+  "args": ["/c", "npx", "-y", "irandev-docs-mcp"]
+}
+```
+
+For OpenCode's `command` array use `["cmd", "/c", "npx", "-y", "irandev-docs-mcp"]`.
+
+### Custom docs location
+
+By default the server reads the `docs/` folder bundled next to the built entry point. Override it
+with a CLI flag or an environment variable:
+
+```bash
+npx -y irandev-docs-mcp --docs ./docs
+# or
+IRANDEV_DOCS_DIR=./docs npx -y irandev-docs-mcp
+```
+
+Resolution order: `--docs <path>`, `IRANDEV_DOCS_DIR`, the bundled `docs/`, then `./docs` in the
+current working directory.
+
+## Example prompt
+
+> Use the irandev-docs tools to find ZarinPal's verify endpoint. Then write a TypeScript function
+> that verifies a payment, handles both `code=100` and `code=101`, and lists the documented error
+> codes.
+
+The agent calls `search_docs` (or `list_services` + `get_doc`) and answers from the local docs
+instead of guessing.
+
+## Development
+
+```bash
+npm install
+npm run build
+npm test
+```
+
+Available scripts:
+
+```bash
+npm run dev        # run from source with tsx
+npm run typecheck  # strict TypeScript check (src + tests)
+npm run build      # emit dist/
+npm test           # vitest run
+npm run test:watch # vitest in watch mode
+npm start          # run the built server
+```
+
+Run the built server against a custom docs folder:
+
+```bash
+node dist/index.js --docs ./docs
+```
+
+## Project layout
+
+```text
+src/     MCP server, tools, BM25 search, docs loader, CLI flag parsing
+docs/    bundled service documentation (meta.json + markdown topics)
+tests/   vitest suites and fixtures
+assets/  banner and logo images
+dist/    build output (generated)
+```
+
+## Contributing
+
+1. Add or update a service folder under `docs/<service-id>/` with a `meta.json` and markdown topics
+   that start with YAML frontmatter (`title`, `topic`, `keywords`).
+2. Verify every endpoint, parameter and error code against the official documentation, and update
+   `version` and `lastVerified`.
+3. Add or update tests when you change search, docs loading or handlers.
+4. Run `npm run typecheck`, `npm run build` and `npm test`.
+5. Open a pull request and include the official source links you used.
+
+Keep one topic per file and split long pages with `##` headings: every `##` section becomes a
+search chunk.
+
+## License
+
+MIT

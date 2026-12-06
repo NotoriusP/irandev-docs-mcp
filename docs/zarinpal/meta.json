@@ -1,0 +1,10 @@
+{
+  "id": "zarinpal",
+  "name": "ZarinPal",
+  "faName": "زرین‌پال",
+  "category": "payment",
+  "version": "4.0",
+  "lastVerified": "2026-12-06",
+  "officialUrl": "https://www.zarinpal.com/docs/paymentGateway/",
+  "tags": ["payment", "gateway", "زرین‌پال", "درگاه پرداخت", "iran"]
+}
