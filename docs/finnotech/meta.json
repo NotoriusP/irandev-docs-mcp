@@ -1,0 +1,10 @@
+{
+  "id": "finnotech",
+  "name": "Finnotech",
+  "faName": "فینوتک",
+  "category": "banking",
+  "version": "API v2",
+  "lastVerified": "2026-12-12",
+  "officialUrl": "https://docs.finnotech.ir/",
+  "tags": ["banking", "open banking", "iban", "shahkar", "kyc", "finnotech", "فینوتک", "شبا", "شاهکار", "iran"]
+}

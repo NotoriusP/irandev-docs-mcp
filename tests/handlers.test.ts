@@ -213,6 +213,12 @@ describe("real Iranian service docs", () => {
     ["پی پینگ paymentCode", "payping"],
     ["gapgpt api.gapgpt.app", "gapgpt"],
     ["لیارا ai.liara.ir", "liara"],
+    ["جیبیت pspSwitchingUrl", "jibit"],
+    ["وندار transId", "vandar"],
+    ["فینوتک client_credentials", "finnotech"],
+    ["نوبیتکس Nobitex-Signature", "nobitex"],
+    ["ملی پیامک BodyId", "melipayamak"],
+    ["ویرا آوانگار", "vira"],
   ])("ranks %s under %s", (query, service) => {
     const payload = JSON.parse(
       textOf(searchDocs(realIndex, { query })),

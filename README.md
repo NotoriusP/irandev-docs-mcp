@@ -35,7 +35,7 @@ the exact page instead of guessing.
 
 ## Supported services
 
-The bundled catalog contains 13 services and 58 topics:
+The bundled catalog contains 19 services and 85 topics:
 
 | Service            | Category | Version               | Topics                                                                   |
 | ------------------ | -------- | --------------------- | ------------------------------------------------------------------------ |
@@ -52,6 +52,12 @@ The bundled catalog contains 13 services and 58 topics:
 | PayPing (پی‌پینگ)   | payment  | API v3                | `overview`, `payment-request`, `verify-and-inquiry`, `errors`            |
 | Myket (مایکت)       | app-store | Billing Client 2.3 / Partner API | `overview`, `iab-android`, `server-validation`, `publish-release`, `errors` |
 | Cafe Bazaar (کافه‌بازار) | app-store | IAB v3 / Poolakey + Pishkhan API | `overview`, `iab-poolakey`, `server-validation`, `pishkhan-api`, `comments-and-login`, `errors` |
+| Jibit (جیبیت)       | payment  | PPG v3                | `overview`, `payment-request`, `verify-and-inquiry`, `cobank`, `errors`  |
+| Vandar (وندار)      | payment  | IPG v3                | `overview`, `payment-request`, `verify-and-inquiry`, `settlement-and-services`, `errors` |
+| Vira (ویرا)         | ai       | API Market (Swagger)  | `overview`, `speech`, `chatbot-and-vision`, `errors`                     |
+| Melipayamak (ملی پیامک) | sms   | Console REST API      | `overview`, `send-sms`, `pattern`, `errors`                              |
+| Finnotech (فینوتک)  | banking  | API v2                | `overview`, `auth-and-token`, `inquiry-services`, `errors`               |
+| Nobitex (نوبیتکس)   | crypto   | API v2/v3             | `overview`, `auth-and-keys`, `market-data`, `spot-orders`, `errors`      |
 
 Each service folder has a `meta.json` with its id, English/Persian name, category, version,
 `lastVerified` date, official URL and tags, plus one markdown file per topic.
@@ -60,7 +66,7 @@ Each service folder has a `meta.json` with its id, English/Persian name, categor
 
 | Tool            | Input                        | What it does                                                                                                                        |
 | --------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `list_services` | `category?`                  | Lists every service with metadata and topic ids. Optional filter such as `payment`, `sms`, `cloud`, `maps`, `ai` or `app-store`.                  |
+| `list_services` | `category?`                  | Lists every service with metadata and topic ids. Optional filter such as `payment`, `sms`, `cloud`, `maps`, `ai`, `app-store`, `banking` or `crypto`.                  |
 | `search_docs`   | `query`, `service?`, `limit?` | BM25 search over normalized text, headings and keywords. `limit` is 1-20 (default 5); `service` restricts results to one service id. |
 | `get_doc`       | `service`, `topic`           | Returns the full markdown of one topic with a version/freshness header. Unknown ids return an error listing valid services/topics.  |
 

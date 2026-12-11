@@ -1,0 +1,10 @@
+{
+  "id": "jibit",
+  "name": "Jibit",
+  "faName": "جیبیت",
+  "category": "payment",
+  "version": "PPG v3",
+  "lastVerified": "2026-12-12",
+  "officialUrl": "https://docs.jibit.ir/",
+  "tags": ["payment", "gateway", "banking", "payout", "jibit", "جیبیت", "درگاه پرداخت", "iran"]
+}

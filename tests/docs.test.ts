@@ -196,14 +196,20 @@ describe("real service docs", () => {
       "arvancloud",
       "avalai",
       "cafebazaar",
+      "finnotech",
       "gapgpt",
       "idpay",
+      "jibit",
       "kavenegar",
       "liara",
+      "melipayamak",
       "myket",
       "neshan",
+      "nobitex",
       "parspack",
       "payping",
+      "vandar",
+      "vira",
       "zarinpal",
       "zibal",
     ]);
@@ -282,6 +288,45 @@ describe("real service docs", () => {
       "overview",
       "pishkhan-api",
       "server-validation",
+    ]);
+    expect(topicsOf("jibit")).toEqual([
+      "cobank",
+      "errors",
+      "overview",
+      "payment-request",
+      "verify-and-inquiry",
+    ]);
+    expect(topicsOf("vandar")).toEqual([
+      "errors",
+      "overview",
+      "payment-request",
+      "settlement-and-services",
+      "verify-and-inquiry",
+    ]);
+    expect(topicsOf("vira")).toEqual([
+      "chatbot-and-vision",
+      "errors",
+      "overview",
+      "speech",
+    ]);
+    expect(topicsOf("melipayamak")).toEqual([
+      "errors",
+      "overview",
+      "pattern",
+      "send-sms",
+    ]);
+    expect(topicsOf("finnotech")).toEqual([
+      "auth-and-token",
+      "errors",
+      "inquiry-services",
+      "overview",
+    ]);
+    expect(topicsOf("nobitex")).toEqual([
+      "auth-and-keys",
+      "errors",
+      "market-data",
+      "overview",
+      "spot-orders",
     ]);
     expect(topicsOf("neshan")).toEqual([
       "errors",

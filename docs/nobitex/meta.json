@@ -1,0 +1,10 @@
+{
+  "id": "nobitex",
+  "name": "Nobitex",
+  "faName": "نوبیتکس",
+  "category": "crypto",
+  "version": "API v2/v3",
+  "lastVerified": "2026-12-12",
+  "officialUrl": "https://apidocs.nobitex.ir/",
+  "tags": ["crypto", "exchange", "trading", "nobitex", "نوبیتکس", "رمزارز", "iran"]
+}

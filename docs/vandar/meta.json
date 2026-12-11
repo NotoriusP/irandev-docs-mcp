@@ -1,0 +1,10 @@
+{
+  "id": "vandar",
+  "name": "Vandar",
+  "faName": "وندار",
+  "category": "payment",
+  "version": "IPG v3",
+  "lastVerified": "2026-12-12",
+  "officialUrl": "https://docs.vandar.io/",
+  "tags": ["payment", "gateway", "vandar", "وندار", "درگاه پرداخت", "iran"]
+}

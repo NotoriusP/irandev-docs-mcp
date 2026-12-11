@@ -34,7 +34,7 @@ APIهای ایرانی و کاملاً روی سیستم خودت.
 
 ## سرویس‌های پشتیبانی‌شده
 
-کاتالوگ همراه پروژه ۱۳ سرویس و ۵۸ تاپیک دارد:
+کاتالوگ همراه پروژه ۱۹ سرویس و ۸۵ تاپیک دارد:
 
 | سرویس                | دسته    | نسخه                  | تاپیک‌ها                                                                  |
 | -------------------- | ------- | --------------------- | ------------------------------------------------------------------------- |
@@ -51,6 +51,12 @@ APIهای ایرانی و کاملاً روی سیستم خودت.
 | PayPing (پی‌پینگ)     | payment | API v3                | `overview`، `payment-request`، `verify-and-inquiry`، `errors`            |
 | Myket (مایکت)         | app-store | Billing Client 2.3 / Partner API | `overview`، `iab-android`، `server-validation`، `publish-release`، `errors` |
 | Cafe Bazaar (کافه‌بازار) | app-store | IAB v3 / Poolakey + Pishkhan API | `overview`، `iab-poolakey`، `server-validation`، `pishkhan-api`، `comments-and-login`، `errors` |
+| Jibit (جیبیت)          | payment | PPG v3               | `overview`، `payment-request`، `verify-and-inquiry`، `cobank`، `errors` |
+| Vandar (وندار)         | payment | IPG v3               | `overview`، `payment-request`، `verify-and-inquiry`، `settlement-and-services`، `errors` |
+| Vira (ویرا)            | ai      | API Market (Swagger) | `overview`، `speech`، `chatbot-and-vision`، `errors` |
+| Melipayamak (ملی پیامک) | sms    | Console REST API     | `overview`، `send-sms`، `pattern`، `errors` |
+| Finnotech (فینوتک)     | banking | API v2               | `overview`، `auth-and-token`، `inquiry-services`، `errors` |
+| Nobitex (نوبیتکس)      | crypto  | API v2/v3            | `overview`، `auth-and-keys`، `market-data`، `spot-orders`، `errors` |
 
 هر پوشهٔ سرویس یک `meta.json` دارد با شناسه، نام انگلیسی/فارسی، دسته، نسخه، تاریخ
 `lastVerified`، آدرس مستندات رسمی و تگ‌ها؛ به‌علاوه یک فایل markdown برای هر تاپیک.
@@ -59,7 +65,7 @@ APIهای ایرانی و کاملاً روی سیستم خودت.
 
 | ابزار           | ورودی                         | کاربرد                                                                                                                              |
 | --------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `list_services` | `category?`                   | لیست همهٔ سرویس‌ها با متادیتا و شناسهٔ تاپیک‌ها. فیلتر اختیاری مثل `payment`، `sms`، `cloud`، `maps`، `ai` یا `app-store`.                          |
+| `list_services` | `category?`                   | لیست همهٔ سرویس‌ها با متادیتا و شناسهٔ تاپیک‌ها. فیلتر اختیاری مثل `payment`، `sms`، `cloud`، `maps`، `ai`، `app-store`، `banking` یا `crypto`.                          |
 | `search_docs`   | `query`، `service?`، `limit?`  | جست‌وجوی BM25 روی متن نرمال‌شده، سرتیترها و کلیدواژه‌ها. `limit` بین ۱ تا ۲۰ (پیش‌فرض ۵)؛ `service` نتایج را به یک سرویس محدود می‌کند. |
 | `get_doc`       | `service`، `topic`            | متن کامل markdown یک تاپیک، همراه با سرصفحهٔ نسخه و تازگی. شناسهٔ نامعتبر خطایی با لیست گزینه‌های معتبر برمی‌گرداند.                    |
 

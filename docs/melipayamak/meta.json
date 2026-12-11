@@ -1,0 +1,10 @@
+{
+  "id": "melipayamak",
+  "name": "Melipayamak",
+  "faName": "ملی پیامک",
+  "category": "sms",
+  "version": "Console REST API + Legacy Webservice",
+  "lastVerified": "2026-12-12",
+  "officialUrl": "https://www.melipayamak.com/api/",
+  "tags": ["sms", "otp", "pattern", "melipayamak", "ملی پیامک", "پیامک", "iran"]
+}

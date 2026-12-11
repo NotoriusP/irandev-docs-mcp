@@ -1,0 +1,10 @@
+{
+  "id": "vira",
+  "name": "Vira (iVira)",
+  "faName": "ویرا",
+  "category": "ai",
+  "version": "API Market (Swagger per service)",
+  "lastVerified": "2026-12-12",
+  "officialUrl": "https://api.ivira.ai/",
+  "tags": ["ai", "speech", "tts", "stt", "persian", "vira", "ویرا", "آوانگار", "آواشو", "iran"]
+}
