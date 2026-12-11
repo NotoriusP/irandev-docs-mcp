@@ -254,6 +254,17 @@ describe("real Iranian service docs", () => {
     );
   });
 
+  it("serves every bundled topic of every service through get_doc", () => {
+    for (const service of realCatalog.services) {
+      expect(service.topics.length).toBeGreaterThan(0);
+      for (const topic of service.topics) {
+        const result = getDoc(realCatalog, { service: service.meta.id, topic: topic.topic });
+        expect(result.isError, `${service.meta.id}/${topic.topic}`).not.toBe(true);
+        expect(textOf(result).length).toBeGreaterThan(200);
+      }
+    }
+  });
+
   it.each([
     ["خطای -50 زرین پال", "zarinpal"],
     ["error -14", "zarinpal"],

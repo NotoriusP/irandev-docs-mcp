@@ -1,11 +1,12 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import pkg from "../package.json" with { type: "json" };
 import type { DocsCatalog } from "./docs.js";
 import { getDoc, listServices, searchDocs } from "./handlers.js";
 import { SearchIndex } from "./search.js";
 
 export const SERVER_NAME = "irandev-docs-mcp";
-export const SERVER_VERSION = "0.1.0";
+export const SERVER_VERSION: string = pkg.version;
 
 /**
  * Builds the MCP server and registers the three Phase 1 tools.
