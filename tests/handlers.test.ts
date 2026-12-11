@@ -206,6 +206,13 @@ describe("real Iranian service docs", () => {
     ["آروان‌کلود object storage", "arvancloud"],
     ["avalai base_url", "avalai"],
     ["مسیریابی نشان", "neshan"],
+    ["مایکت IabHelper", "myket"],
+    ["بازار پولکی Payment", "cafebazaar"],
+    ["پارس‌پک cserver", "parspack"],
+    ["آیدی پی X-API-KEY", "idpay"],
+    ["پی پینگ paymentCode", "payping"],
+    ["gapgpt api.gapgpt.app", "gapgpt"],
+    ["لیارا ai.liara.ir", "liara"],
   ])("ranks %s under %s", (query, service) => {
     const payload = JSON.parse(
       textOf(searchDocs(realIndex, { query })),

@@ -195,9 +195,15 @@ describe("real service docs", () => {
     expect(catalog.services.map((service) => service.meta.id)).toEqual([
       "arvancloud",
       "avalai",
+      "cafebazaar",
+      "gapgpt",
+      "idpay",
       "kavenegar",
       "liara",
+      "myket",
       "neshan",
+      "parspack",
+      "payping",
       "zarinpal",
       "zibal",
     ]);
@@ -231,10 +237,51 @@ describe("real service docs", () => {
       "overview",
     ]);
     expect(topicsOf("liara")).toEqual([
+      "ai",
       "apps-and-databases",
       "errors",
       "object-storage",
       "overview",
+    ]);
+    expect(topicsOf("parspack")).toEqual([
+      "cloud-server",
+      "errors",
+      "object-storage",
+      "overview",
+      "paas",
+    ]);
+    expect(topicsOf("gapgpt")).toEqual([
+      "chat-completions",
+      "errors",
+      "models-and-media",
+      "overview",
+    ]);
+    expect(topicsOf("idpay")).toEqual([
+      "errors",
+      "overview",
+      "payment-request",
+      "verify-and-inquiry",
+    ]);
+    expect(topicsOf("payping")).toEqual([
+      "errors",
+      "overview",
+      "payment-request",
+      "verify-and-inquiry",
+    ]);
+    expect(topicsOf("myket")).toEqual([
+      "errors",
+      "iab-android",
+      "overview",
+      "publish-release",
+      "server-validation",
+    ]);
+    expect(topicsOf("cafebazaar")).toEqual([
+      "comments-and-login",
+      "errors",
+      "iab-poolakey",
+      "overview",
+      "pishkhan-api",
+      "server-validation",
     ]);
     expect(topicsOf("neshan")).toEqual([
       "errors",

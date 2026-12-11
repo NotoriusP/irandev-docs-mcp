@@ -1,0 +1,10 @@
+{
+  "id": "cafebazaar",
+  "name": "Cafe Bazaar",
+  "faName": "کافه‌بازار",
+  "category": "app-store",
+  "version": "IAB v3 / Poolakey + Pishkhan API",
+  "lastVerified": "2026-12-12",
+  "officialUrl": "https://developers.cafebazaar.ir/fa/guidelines/in-app-billing/api/setting-up-new",
+  "tags": ["app store", "android", "iab", "in-app billing", "poolakey", "publishing", "بازار", "کافه بازار", "خرید درون برنامه‌ای", "iran"]
+}

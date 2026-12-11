@@ -34,7 +34,7 @@ APIهای ایرانی و کاملاً روی سیستم خودت.
 
 ## سرویس‌های پشتیبانی‌شده
 
-کاتالوگ همراه پروژه ۷ سرویس و ۲۹ تاپیک دارد:
+کاتالوگ همراه پروژه ۱۳ سرویس و ۵۸ تاپیک دارد:
 
 | سرویس                | دسته    | نسخه                  | تاپیک‌ها                                                                  |
 | -------------------- | ------- | --------------------- | ------------------------------------------------------------------------- |
@@ -42,9 +42,15 @@ APIهای ایرانی و کاملاً روی سیستم خودت.
 | Zibal (زیبال)         | payment | 1.0.0                 | `overview`، `payment-request`، `verify-and-inquiry`، `errors`             |
 | Kavenegar (کاوه‌نگار) | sms     | REST API v1           | `auth-and-overview`، `send-sms`، `verify-lookup`، `errors`                |
 | ArvanCloud (آروان‌کلود) | cloud | CDN API 4.185.1       | `overview`، `cdn-and-dns`، `object-storage`، `errors`                     |
-| Liara (لیارا)         | cloud   | API v1                | `overview`، `apps-and-databases`، `object-storage`، `errors`              |
+| Liara (لیارا)         | cloud   | API v1                | `overview`، `apps-and-databases`، `object-storage`، `ai`، `errors`              |
 | Neshan (نشان)         | maps    | API v4/v5             | `overview`، `geocoding-and-search`، `routing`، `errors`                   |
 | AvalAI (اول‌ای‌آی)     | ai      | OpenAI-compatible v1  | `overview`، `chat-and-responses`، `models-and-providers`، `errors`       |
+| ParsPack (پارس‌پک)    | cloud   | Cloud Server API v1   | `overview`، `cloud-server`، `paas`، `object-storage`، `errors`           |
+| GapGPT (گپ‌جی‌پی‌تی)   | ai      | OpenAI-compatible v1  | `overview`، `chat-completions`، `models-and-media`، `errors`             |
+| IDPay (آیدی‌پی)       | payment | API v1.1              | `overview`، `payment-request`، `verify-and-inquiry`، `errors`            |
+| PayPing (پی‌پینگ)     | payment | API v3                | `overview`، `payment-request`، `verify-and-inquiry`، `errors`            |
+| Myket (مایکت)         | app-store | Billing Client 2.3 / Partner API | `overview`، `iab-android`، `server-validation`، `publish-release`، `errors` |
+| Cafe Bazaar (کافه‌بازار) | app-store | IAB v3 / Poolakey + Pishkhan API | `overview`، `iab-poolakey`، `server-validation`، `pishkhan-api`، `comments-and-login`، `errors` |
 
 هر پوشهٔ سرویس یک `meta.json` دارد با شناسه، نام انگلیسی/فارسی، دسته، نسخه، تاریخ
 `lastVerified`، آدرس مستندات رسمی و تگ‌ها؛ به‌علاوه یک فایل markdown برای هر تاپیک.
@@ -53,7 +59,7 @@ APIهای ایرانی و کاملاً روی سیستم خودت.
 
 | ابزار           | ورودی                         | کاربرد                                                                                                                              |
 | --------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `list_services` | `category?`                   | لیست همهٔ سرویس‌ها با متادیتا و شناسهٔ تاپیک‌ها. فیلتر اختیاری مثل `payment`، `sms`، `cloud`، `maps` یا `ai`.                          |
+| `list_services` | `category?`                   | لیست همهٔ سرویس‌ها با متادیتا و شناسهٔ تاپیک‌ها. فیلتر اختیاری مثل `payment`، `sms`، `cloud`، `maps`، `ai` یا `app-store`.                          |
 | `search_docs`   | `query`، `service?`، `limit?`  | جست‌وجوی BM25 روی متن نرمال‌شده، سرتیترها و کلیدواژه‌ها. `limit` بین ۱ تا ۲۰ (پیش‌فرض ۵)؛ `service` نتایج را به یک سرویس محدود می‌کند. |
 | `get_doc`       | `service`، `topic`            | متن کامل markdown یک تاپیک، همراه با سرصفحهٔ نسخه و تازگی. شناسهٔ نامعتبر خطایی با لیست گزینه‌های معتبر برمی‌گرداند.                    |
 

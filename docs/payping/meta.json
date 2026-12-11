@@ -1,0 +1,10 @@
+{
+  "id": "payping",
+  "name": "PayPing",
+  "faName": "پی‌پینگ",
+  "category": "payment",
+  "version": "API v3",
+  "lastVerified": "2026-12-12",
+  "officialUrl": "https://docs.payping.ir/",
+  "tags": ["payment", "gateway", "payping", "پی پینگ", "درگاه پرداخت", "iran"]
+}

@@ -35,7 +35,7 @@ the exact page instead of guessing.
 
 ## Supported services
 
-The bundled catalog contains 7 services and 29 topics:
+The bundled catalog contains 13 services and 58 topics:
 
 | Service            | Category | Version               | Topics                                                                   |
 | ------------------ | -------- | --------------------- | ------------------------------------------------------------------------ |
@@ -43,9 +43,15 @@ The bundled catalog contains 7 services and 29 topics:
 | Zibal (زیبال)       | payment  | 1.0.0                 | `overview`, `payment-request`, `verify-and-inquiry`, `errors`            |
 | Kavenegar (کاوه‌نگار) | sms     | REST API v1           | `auth-and-overview`, `send-sms`, `verify-lookup`, `errors`               |
 | ArvanCloud (آروان‌کلود) | cloud | CDN API 4.185.1       | `overview`, `cdn-and-dns`, `object-storage`, `errors`                    |
-| Liara (لیارا)       | cloud    | API v1                | `overview`, `apps-and-databases`, `object-storage`, `errors`             |
+| Liara (لیارا)       | cloud    | API v1                | `overview`, `apps-and-databases`, `object-storage`, `ai`, `errors`       |
 | Neshan (نشان)       | maps     | API v4/v5             | `overview`, `geocoding-and-search`, `routing`, `errors`                  |
 | AvalAI (اول‌ای‌آی)   | ai       | OpenAI-compatible v1  | `overview`, `chat-and-responses`, `models-and-providers`, `errors`      |
+| ParsPack (پارس‌پک)  | cloud    | Cloud Server API v1   | `overview`, `cloud-server`, `paas`, `object-storage`, `errors`           |
+| GapGPT (گپ‌جی‌پی‌تی) | ai       | OpenAI-compatible v1  | `overview`, `chat-completions`, `models-and-media`, `errors`             |
+| IDPay (آیدی‌پی)     | payment  | API v1.1              | `overview`, `payment-request`, `verify-and-inquiry`, `errors`            |
+| PayPing (پی‌پینگ)   | payment  | API v3                | `overview`, `payment-request`, `verify-and-inquiry`, `errors`            |
+| Myket (مایکت)       | app-store | Billing Client 2.3 / Partner API | `overview`, `iab-android`, `server-validation`, `publish-release`, `errors` |
+| Cafe Bazaar (کافه‌بازار) | app-store | IAB v3 / Poolakey + Pishkhan API | `overview`, `iab-poolakey`, `server-validation`, `pishkhan-api`, `comments-and-login`, `errors` |
 
 Each service folder has a `meta.json` with its id, English/Persian name, category, version,
 `lastVerified` date, official URL and tags, plus one markdown file per topic.
@@ -54,7 +60,7 @@ Each service folder has a `meta.json` with its id, English/Persian name, categor
 
 | Tool            | Input                        | What it does                                                                                                                        |
 | --------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `list_services` | `category?`                  | Lists every service with metadata and topic ids. Optional filter such as `payment`, `sms`, `cloud`, `maps` or `ai`.                  |
+| `list_services` | `category?`                  | Lists every service with metadata and topic ids. Optional filter such as `payment`, `sms`, `cloud`, `maps`, `ai` or `app-store`.                  |
 | `search_docs`   | `query`, `service?`, `limit?` | BM25 search over normalized text, headings and keywords. `limit` is 1-20 (default 5); `service` restricts results to one service id. |
 | `get_doc`       | `service`, `topic`           | Returns the full markdown of one topic with a version/freshness header. Unknown ids return an error listing valid services/topics.  |
 

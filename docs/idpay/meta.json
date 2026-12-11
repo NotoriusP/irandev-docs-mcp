@@ -1,0 +1,10 @@
+{
+  "id": "idpay",
+  "name": "IDPay",
+  "faName": "آیدی‌پی",
+  "category": "payment",
+  "version": "API v1.1",
+  "lastVerified": "2026-12-12",
+  "officialUrl": "https://idpay.ir/web-service/v1.1/",
+  "tags": ["payment", "gateway", "idpay", "آیدی پی", "درگاه پرداخت", "iran"]
+}
