@@ -12,6 +12,82 @@ keywords:
 
 # ارسال پیامک
 
+## نمونهٔ کامل با نسل قدیمی (REST روی `api.payamak-panel.com`)
+
+اگر پروژهٔ فعلی‌ات روی وب‌سرویس قدیمی است، این مسیر کار می‌کند و نیاز به تغییر معماری ندارد:
+
+```bash
+curl "https://api.payamak-panel.com/post/Send.asmx/SendSimpleSMS2" \
+  --data-urlencode "username=YourUsername" \
+  --data-urlencode "password=YOUR_API_KEY" \
+  --data-urlencode "from=3000xxxx" \
+  --data-urlencode "to=09121234567" \
+  --data-urlencode "text=کد تایید شما 12345" \
+  --data-urlencode "isflash=false"
+```
+
+پارامترها: `username`، `password` (می‌توانی به‌جای رمز، API Key بگذاری)، `from`، `to`، `text` و `isflash`.
+
+پاسخ یک رشته است، نه JSON:
+
+```text
+9431234567
+```
+
+این عدد `recId` است و یعنی ارسال موفق شد. اگر ارسال رد شود، به‌جای آن یک عدد منفی برمی‌گردد:
+
+| مقدار | معنی |
+| --- | --- |
+| `-110` | باید به‌جای رمز از API Key استفاده کنی |
+| `-109` | IP مجاز برای API تنظیم نشده |
+| `-108` | IP به‌خاطر تلاش‌های ناموفق مسدود شده |
+| `0` | نام کاربری یا رمز اشتباه |
+| `2` | اعتبار کافی نیست |
+| `3` | محدودیت ارسال روزانه |
+| `4` | محدودیت حجم ارسال |
+| `5` | شمارهٔ فرستنده معتبر نیست |
+| `6` | سامانه در حال به‌روزرسانی است |
+| `7` | متن حاوی کلمهٔ فیلترشده |
+| `9` | ارسال از خطوط عمومی از طریق وب‌سرویس مجاز نیست |
+| `10` | کاربر فعال نیست |
+| `11` | ارسال نشد |
+| `12` | مدارک کاربر کامل نیست |
+| `14` | متن حاوی لینک است |
+| `15` | ارسال به بیش از یک شماره بدون «لغو۱۱» ممکن نیست |
+| `16` | شمارهٔ گیرنده یافت نشد |
+| `17` | متن پیامک خالی است |
+| `18` | شمارهٔ گیرنده نامعتبر است |
+| `35` | شماره در لیست سیاه مخابرات است |
+
+## همان کار در JavaScript
+
+```js
+const res = await fetch(
+  "https://api.payamak-panel.com/post/Send.asmx/SendSimpleSMS2",
+  {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      username: process.env.MELI_USERNAME,
+      password: process.env.MELI_API_KEY,
+      from: "3000xxxx",
+      to: "09121234567",
+      text: "کد تایید شما 12345",
+      isflash: "false",
+    }),
+  },
+);
+
+const body = (await res.text()).trim();
+const recId = Number(body);
+
+if (Number.isFinite(recId) && recId > 0) {
+  console.log("sent, recId =", recId);
+} else {
+  console.error("rejected with code", body);
+}
+```
+
 ## در کنسول (REST جدید)
 
 در کنسول ملی پیامک برای هر کاربرد یک متد آماده با نمونه‌کد چند زبان هست:

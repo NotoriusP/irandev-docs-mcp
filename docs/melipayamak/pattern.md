@@ -31,6 +31,68 @@ keywords:
 
 در هر ارسال فقط این‌ها را می‌فرستی: `BodyId` پترن تأییدشده، شمارهٔ گیرنده و مقادیر متغیرها **به همان ترتیب تعریف**. در کنسول، متد ارسال اشتراکی/پترن همین کار را با API Key انجام می‌دهد.
 
+### نمونهٔ اجرایی (نسل قدیمی)
+
+```bash
+curl "https://api.payamak-panel.com/post/Send.asmx/SendByBaseNumber2" \
+  --data-urlencode "username=YourUsername" \
+  --data-urlencode "password=YOUR_API_KEY" \
+  --data-urlencode "text=علی;300000" \
+  --data-urlencode "to=09121234567" \
+  --data-urlencode "bodyId=12345"
+```
+
+- `text`: مقادیر متغیرها با `;` جدا و هم‌ترتیب با تعریف پترن (اینجا نام و مبلغ).
+- `bodyId`: همان کد پترن تأییدشده.
+- در هر درخواست فقط یک گیرنده.
+
+### همان درخواست در JavaScript
+
+```js
+const res = await fetch(
+  "https://api.payamak-panel.com/post/Send.asmx/SendByBaseNumber2",
+  {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      username: process.env.MELI_USERNAME,
+      password: process.env.MELI_API_KEY,
+      text: ["علی", "300000"].join(";"),
+      to: "09121234567",
+      bodyId: "12345",
+    }),
+  },
+);
+const body = (await res.text()).trim();
+const recId = Number(body);
+if (!(recId > 0)) console.error("pattern rejected:", body);
+```
+
+### کدهای خطای پترن
+
+پاسخ این متد کدهای منفی مخصوص خودش را دارد:
+
+| کد | معنی |
+| --- | --- |
+| `-111` | IP درخواست‌کننده نامعتبر است |
+| `-110` | باید از API Key به‌جای رمز استفاده کنی |
+| `-109` | IP مجاز برای API تنظیم نشده |
+| `-108` | IP مسدود شده |
+| `-10` | در متغیرهای ارسالی لینک وجود دارد |
+| `-7` | خطا در شمارهٔ فرستنده |
+| `-6` | خطای داخلی |
+| `-5` | متن ارسالی با متغیرهای پترن هم‌خوانی ندارد |
+| `-4` | کد پترن اشتباه است یا تایید نشده |
+| `-3` | خط ارسالی در سیستم تعریف نشده |
+| `-2` | در هر ارسال فقط یک شماره مجاز است |
+| `-1` | دسترسی این وب‌سرویس غیرفعال است |
+
+## دریافت وضعیت تحویل
+
+با `recId` برگشتی از همان ارسال، وضعیت دلیوری را می‌پرسی. آدرس متد و نام دقیق پارامتر را از صفحهٔ رسمی «دریافت وضعیت ارسال (وضعیت دلیوری)» بردار، چون نام متد در نسخه‌های وب‌سرویس فرق کرده است.
+
+منطق کار ثابت است: `username`، `password` (یا API Key) و `recId` می‌فرستی و در پاسخ یک `recId` با شمارهٔ وضعیت می‌گیری. اگر وضعیت نامشخص بود کمی بعد دوباره بپرس، چون تحویل به اپراتور و گوشی زمان می‌برد.
+
 در مسیر قدیمی URL‌محور، متد `SendByBaseNumber2` همین ساختار را دارد:
 
 ```text
