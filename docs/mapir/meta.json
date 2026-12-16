@@ -1,0 +1,10 @@
+{
+  "id": "mapir",
+  "name": "Map.ir",
+  "faName": "مپ",
+  "category": "maps",
+  "version": "API v1",
+  "lastVerified": "2026-12-17",
+  "officialUrl": "https://help.map.ir/",
+  "tags": ["maps", "geocoding", "reverse geocoding", "routing", "نقشه", "مپ", "iran"]
+}

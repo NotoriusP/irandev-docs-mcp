@@ -1,0 +1,10 @@
+{
+  "id": "bitpin",
+  "name": "Bitpin",
+  "faName": "بیت‌پین",
+  "category": "crypto",
+  "version": "API v1",
+  "lastVerified": "2026-12-17",
+  "officialUrl": "https://docs.bitpin.ir/v1/docs/Introduction/bitpin-api-documentation",
+  "tags": ["crypto", "exchange", "صرافی", "بیت‌پین", "bitpin", "orderbook", "iran"]
+}

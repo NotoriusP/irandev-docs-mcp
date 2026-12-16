@@ -195,21 +195,32 @@ describe("real service docs", () => {
     expect(catalog.services.map((service) => service.meta.id)).toEqual([
       "arvancloud",
       "avalai",
+      "balad",
+      "bale",
+      "bitpin",
       "cafebazaar",
       "finnotech",
       "gapgpt",
+      "ghasedak",
       "idpay",
+      "ippanel",
       "jibit",
       "kavenegar",
       "liara",
+      "mapir",
       "melipayamak",
       "myket",
       "neshan",
+      "nextpay",
       "nobitex",
       "parspack",
       "payping",
+      "ramzinex",
+      "rubika",
+      "smsir",
       "vandar",
       "vira",
+      "wallex",
       "zarinpal",
       "zibal",
     ]);
@@ -339,6 +350,81 @@ describe("real service docs", () => {
       "errors",
       "models-and-providers",
       "overview",
+    ]);
+    expect(topicsOf("smsir")).toEqual([
+      "errors",
+      "overview",
+      "reports-and-inbound",
+      "send-sms",
+      "verify-and-pattern",
+    ]);
+    expect(topicsOf("nextpay")).toEqual([
+      "errors",
+      "overview",
+      "payment-request",
+      "refund",
+      "verify-and-inquiry",
+    ]);
+    expect(topicsOf("ghasedak")).toEqual([
+      "errors",
+      "otp-and-pattern",
+      "overview",
+      "reports-and-inbound",
+      "send-sms",
+    ]);
+    expect(topicsOf("ippanel")).toEqual([
+      "errors",
+      "overview",
+      "pattern-and-otp",
+      "reports",
+      "send-sms",
+    ]);
+    expect(topicsOf("mapir")).toEqual([
+      "distance-matrix",
+      "errors",
+      "overview",
+      "reverse-geocoding",
+      "routing",
+      "search",
+    ]);
+    expect(topicsOf("balad")).toEqual([
+      "errors",
+      "geocoding",
+      "overview",
+      "reverse-geocoding",
+      "search",
+    ]);
+    expect(topicsOf("wallex")).toEqual([
+      "errors",
+      "market-data",
+      "overview",
+      "spot-orders",
+      "wallet",
+    ]);
+    expect(topicsOf("ramzinex")).toEqual([
+      "auth-and-keys",
+      "errors",
+      "market-data",
+      "overview",
+    ]);
+    expect(topicsOf("bitpin")).toEqual([
+      "auth-and-tokens",
+      "errors",
+      "market-data",
+      "overview",
+    ]);
+    expect(topicsOf("bale")).toEqual([
+      "errors",
+      "overview",
+      "send-message",
+      "updates-and-webhook",
+    ]);
+    expect(topicsOf("rubika")).toEqual([
+      "errors",
+      "files-and-commands",
+      "overview",
+      "send-message",
+      "updates-and-webhook",
     ]);
   });
 });

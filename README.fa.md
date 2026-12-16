@@ -34,7 +34,7 @@ APIهای ایرانی و کاملاً روی سیستم خودت.
 
 ## سرویس‌های پشتیبانی‌شده
 
-کاتالوگ همراه پروژه ۱۹ سرویس و ۸۵ تاپیک دارد:
+کاتالوگ همراه پروژه ۳۰ سرویس و ۱۳۸ تاپیک دارد:
 
 | سرویس                | دسته    | نسخه                  | تاپیک‌ها                                                                  |
 | -------------------- | ------- | --------------------- | ------------------------------------------------------------------------- |
@@ -44,6 +44,8 @@ APIهای ایرانی و کاملاً روی سیستم خودت.
 | ArvanCloud (آروان‌کلود) | cloud | CDN API 4.185.1       | `overview`، `cdn-and-dns`، `object-storage`، `errors`                     |
 | Liara (لیارا)         | cloud   | API v1                | `overview`، `apps-and-databases`، `object-storage`، `ai`، `errors`              |
 | Neshan (نشان)         | maps    | API v4/v5             | `overview`، `geocoding-and-search`، `routing`، `errors`                   |
+| Map.ir (مپ)           | maps    | API v1                | `overview`، `reverse-geocoding`، `search`، `routing`، `distance-matrix`، `errors` |
+| Balad (بلد)           | maps    | Search v5 / Reverse v1 | `overview`، `search`، `geocoding`، `reverse-geocoding`، `errors`         |
 | AvalAI (اول‌ای‌آی)     | ai      | OpenAI-compatible v1  | `overview`، `chat-and-responses`، `models-and-providers`، `errors`       |
 | ParsPack (پارس‌پک)    | cloud   | Cloud Server API v1   | `overview`، `cloud-server`، `paas`، `object-storage`، `errors`           |
 | GapGPT (گپ‌جی‌پی‌تی)   | ai      | OpenAI-compatible v1  | `overview`، `chat-completions`، `models-and-media`، `errors`             |
@@ -57,6 +59,15 @@ APIهای ایرانی و کاملاً روی سیستم خودت.
 | Melipayamak (ملی پیامک) | sms    | Console REST API     | `overview`، `send-sms`، `pattern`، `errors` |
 | Finnotech (فینوتک)     | banking | API v2               | `overview`، `auth-and-token`، `inquiry-services`، `errors` |
 | Nobitex (نوبیتکس)      | crypto  | API v2/v3            | `overview`، `auth-and-keys`، `market-data`، `spot-orders`، `errors` |
+| Wallex (والکس)         | crypto  | API v1               | `overview`، `market-data`، `wallet`، `spot-orders`، `errors` |
+| Ramzinex (رمزینکس)     | crypto  | Exchange API v1.0    | `overview`، `market-data`، `auth-and-keys`، `errors` |
+| Bitpin (بیت‌پین)       | crypto  | API v1               | `overview`، `market-data`، `auth-and-tokens`، `errors` |
+| SMS.ir (اس‌ام‌اس دات آی‌آر) | sms | REST API v1        | `overview`، `send-sms`، `verify-and-pattern`، `reports-and-inbound`، `errors` |
+| Ghasedak (قاصدک)       | sms     | REST API v1          | `overview`، `send-sms`، `otp-and-pattern`، `reports-and-inbound`، `errors` |
+| IPPanel (آی‌پی‌پنل)    | sms     | Edge API v1          | `overview`، `send-sms`، `pattern-and-otp`، `reports`، `errors` |
+| NextPay (نکست پی)      | payment | Direct Gateway v1    | `overview`، `payment-request`، `verify-and-inquiry`، `refund`، `errors` |
+| Bale (بله)             | messaging | Bot API (Telegram-compatible) | `overview`، `updates-and-webhook`، `send-message`، `errors` |
+| Rubika (روبیکا)        | messaging | Bot API v3         | `overview`، `send-message`، `updates-and-webhook`، `files-and-commands`، `errors` |
 
 هر پوشهٔ سرویس یک `meta.json` دارد با شناسه، نام انگلیسی/فارسی، دسته، نسخه، تاریخ
 `lastVerified`، آدرس مستندات رسمی و تگ‌ها؛ به‌علاوه یک فایل markdown برای هر تاپیک.
@@ -65,11 +76,22 @@ APIهای ایرانی و کاملاً روی سیستم خودت.
 
 | ابزار           | ورودی                         | کاربرد                                                                                                                              |
 | --------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `list_services` | `category?`                   | لیست همهٔ سرویس‌ها با متادیتا و شناسهٔ تاپیک‌ها. فیلتر اختیاری مثل `payment`، `sms`، `cloud`، `maps`، `ai`، `app-store`، `banking` یا `crypto`.                          |
+| `list_services` | `category?`                   | لیست همهٔ سرویس‌ها با متادیتا و شناسهٔ تاپیک‌ها. فیلتر اختیاری مثل `payment`، `sms`، `cloud`، `maps`، `ai`، `app-store`، `banking`، `crypto` یا `messaging`.                          |
 | `search_docs`   | `query`، `service?`، `limit?`  | جست‌وجوی BM25 روی متن نرمال‌شده، سرتیترها و کلیدواژه‌ها. `limit` بین ۱ تا ۲۰ (پیش‌فرض ۵)؛ `service` نتایج را به یک سرویس محدود می‌کند. |
 | `get_doc`       | `service`، `topic`            | متن کامل markdown یک تاپیک، همراه با سرصفحهٔ نسخه و تازگی. شناسهٔ نامعتبر خطایی با لیست گزینه‌های معتبر برمی‌گرداند.                    |
 
-هر سه ابزار فقط‌خواندنی هستند.
+هر سه ابزار فقط‌خواندنی هستند و annotationهای MCP (`readOnlyHint`، `idempotentHint`) دارند. علاوه بر متن JSON، خروجی ساختاریافته هم برمی‌گردانند تا کلاینت‌های دارای پشتیبانی output schema نتیجهٔ تایپ‌دار بگیرند.
+
+### منابع MCP
+
+مستندات به‌صورت resource هم در دسترس هستند تا کلاینت بتواند بدون فراخوانی ابزار آن‌ها را ببیند یا ضمیمه کند:
+
+| منبع | URI | محتوا |
+| --- | --- | --- |
+| کاتالوگ سرویس‌ها | `irandev://services` | لیست JSON سرویس‌ها، دسته‌ها و شناسهٔ تاپیک‌ها |
+| تاپیک مستندات | `irandev://docs/{service}/{topic}` | متن کامل markdown یک تاپیک |
+
+نتیجهٔ `search_docs` برای هر هیت، URI منبع را هم برمی‌گرداند و قالب تاپیک از تکمیل خودکار `service` و `topic` پشتیبانی می‌کند. سرور هنگام handshake هم یک راهنمای کوتاه مصرف می‌فرستد.
 
 ## پیش‌نیازها
 

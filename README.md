@@ -35,7 +35,7 @@ the exact page instead of guessing.
 
 ## Supported services
 
-The bundled catalog contains 19 services and 85 topics:
+The bundled catalog contains 30 services and 138 topics:
 
 | Service            | Category | Version               | Topics                                                                   |
 | ------------------ | -------- | --------------------- | ------------------------------------------------------------------------ |
@@ -45,6 +45,8 @@ The bundled catalog contains 19 services and 85 topics:
 | ArvanCloud (آروان‌کلود) | cloud | CDN API 4.185.1       | `overview`, `cdn-and-dns`, `object-storage`, `errors`                    |
 | Liara (لیارا)       | cloud    | API v1                | `overview`, `apps-and-databases`, `object-storage`, `ai`, `errors`       |
 | Neshan (نشان)       | maps     | API v4/v5             | `overview`, `geocoding-and-search`, `routing`, `errors`                  |
+| Map.ir (مپ)         | maps     | API v1                | `overview`, `reverse-geocoding`, `search`, `routing`, `distance-matrix`, `errors` |
+| Balad (بلد)         | maps     | Search v5 / Reverse v1 | `overview`, `search`, `geocoding`, `reverse-geocoding`, `errors`        |
 | AvalAI (اول‌ای‌آی)   | ai       | OpenAI-compatible v1  | `overview`, `chat-and-responses`, `models-and-providers`, `errors`      |
 | ParsPack (پارس‌پک)  | cloud    | Cloud Server API v1   | `overview`, `cloud-server`, `paas`, `object-storage`, `errors`           |
 | GapGPT (گپ‌جی‌پی‌تی) | ai       | OpenAI-compatible v1  | `overview`, `chat-completions`, `models-and-media`, `errors`             |
@@ -58,6 +60,15 @@ The bundled catalog contains 19 services and 85 topics:
 | Melipayamak (ملی پیامک) | sms   | Console REST API      | `overview`, `send-sms`, `pattern`, `errors`                              |
 | Finnotech (فینوتک)  | banking  | API v2                | `overview`, `auth-and-token`, `inquiry-services`, `errors`               |
 | Nobitex (نوبیتکس)   | crypto   | API v2/v3             | `overview`, `auth-and-keys`, `market-data`, `spot-orders`, `errors`      |
+| Wallex (والکس)      | crypto   | API v1                | `overview`, `market-data`, `wallet`, `spot-orders`, `errors`             |
+| Ramzinex (رمزینکس)  | crypto   | Exchange API v1.0     | `overview`, `market-data`, `auth-and-keys`, `errors`                     |
+| Bitpin (بیت‌پین)    | crypto   | API v1                | `overview`, `market-data`, `auth-and-tokens`, `errors`                   |
+| SMS.ir (اس‌ام‌اس دات آی‌آر) | sms | REST API v1        | `overview`, `send-sms`, `verify-and-pattern`, `reports-and-inbound`, `errors` |
+| Ghasedak (قاصدک)    | sms      | REST API v1           | `overview`, `send-sms`, `otp-and-pattern`, `reports-and-inbound`, `errors` |
+| IPPanel (آی‌پی‌پنل) | sms      | Edge API v1           | `overview`, `send-sms`, `pattern-and-otp`, `reports`, `errors`           |
+| NextPay (نکست پی)   | payment  | Direct Gateway v1     | `overview`, `payment-request`, `verify-and-inquiry`, `refund`, `errors`   |
+| Bale (بله)          | messaging | Bot API (Telegram-compatible) | `overview`, `updates-and-webhook`, `send-message`, `errors`     |
+| Rubika (روبیکا)     | messaging | Bot API v3            | `overview`, `send-message`, `updates-and-webhook`, `files-and-commands`, `errors` |
 
 Each service folder has a `meta.json` with its id, English/Persian name, category, version,
 `lastVerified` date, official URL and tags, plus one markdown file per topic.
@@ -66,11 +77,22 @@ Each service folder has a `meta.json` with its id, English/Persian name, categor
 
 | Tool            | Input                        | What it does                                                                                                                        |
 | --------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `list_services` | `category?`                  | Lists every service with metadata and topic ids. Optional filter such as `payment`, `sms`, `cloud`, `maps`, `ai`, `app-store`, `banking` or `crypto`.                  |
+| `list_services` | `category?`                  | Lists every service with metadata and topic ids. Optional filter such as `payment`, `sms`, `cloud`, `maps`, `ai`, `app-store`, `banking`, `crypto` or `messaging`.                  |
 | `search_docs`   | `query`, `service?`, `limit?` | BM25 search over normalized text, headings and keywords. `limit` is 1-20 (default 5); `service` restricts results to one service id. |
 | `get_doc`       | `service`, `topic`           | Returns the full markdown of one topic with a version/freshness header. Unknown ids return an error listing valid services/topics.  |
 
-All three tools are read-only.
+All three tools are read-only and declare MCP annotations (`readOnlyHint`, `idempotentHint`). They also return structured content alongside the JSON text, so clients with output-schema support get typed results.
+
+### MCP resources
+
+The documentation is also exposed as resources, so clients can browse or attach it without a tool call:
+
+| Resource | URI | Content |
+| --- | --- | --- |
+| Service catalog | `irandev://services` | JSON list of services, categories and topic ids |
+| Documentation topic | `irandev://docs/{service}/{topic}` | Full markdown of one topic |
+
+`search_docs` results include the resource URI for each hit, and the topic template supports argument completion for `service` and `topic`. The server also sends short usage instructions during the MCP handshake.
 
 ## Requirements
 

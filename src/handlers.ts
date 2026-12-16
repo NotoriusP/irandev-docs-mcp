@@ -1,4 +1,5 @@
 import type { DocsCatalog } from "./docs.js";
+import { docUri } from "./resources.js";
 import type { SearchIndex } from "./search.js";
 
 export interface ToolTextContent {
@@ -9,6 +10,8 @@ export interface ToolTextContent {
 export interface ToolResult {
   [key: string]: unknown;
   content: ToolTextContent[];
+  /** Typed result for clients that support MCP structured output. */
+  structuredContent?: Record<string, unknown>;
   isError?: boolean;
 }
 
@@ -39,7 +42,15 @@ function json(value: unknown): ToolResult {
   return text(JSON.stringify(value, null, 2));
 }
 
-interface ServiceSummary {
+/** Text for older clients plus the same payload as structured content. */
+function structured(value: ListServicesPayload | SearchDocsPayload): ToolResult {
+  return {
+    content: [{ type: "text", text: JSON.stringify(value, null, 2) }],
+    structuredContent: value as unknown as Record<string, unknown>,
+  };
+}
+
+export interface ServiceSummary {
   id: string;
   name: string;
   faName: string;
@@ -49,6 +60,13 @@ interface ServiceSummary {
   officialUrl: string;
   tags: string[];
   topics: string[];
+}
+
+export interface ListServicesPayload {
+  count: number;
+  services: ServiceSummary[];
+  categories: string[];
+  message?: string;
 }
 
 /** `list_services`: all services, optionally filtered by category. */
@@ -84,22 +102,26 @@ export function listServices(catalog: DocsCatalog, args: ListServicesArgs = {}):
     });
   }
 
-  return json({ count: services.length, services, categories });
+  return structured({ count: services.length, services, categories });
 }
 
-interface SearchDocsPayload {
+export interface SearchDocsPayload {
   query: string;
   service: string | null;
   count: number;
-  results: Array<{
-    service: string;
-    topic: string;
-    title: string;
-    heading: string;
-    score: number;
-    snippet: string;
-  }>;
+  results: SearchResult[];
   message?: string;
+}
+
+export interface SearchResult {
+  service: string;
+  topic: string;
+  title: string;
+  heading: string;
+  score: number;
+  snippet: string;
+  /** MCP resource URI for the full topic. */
+  uri: string;
 }
 
 /** `search_docs`: BM25 search across all indexed chunks. */
@@ -136,6 +158,7 @@ export function searchDocs(index: SearchIndex, args: SearchDocsArgs): ToolResult
       heading: result.heading,
       score: Number(result.score.toFixed(4)),
       snippet: result.snippet,
+      uri: docUri(result.service, result.topic),
     })),
   };
 
@@ -145,7 +168,7 @@ export function searchDocs(index: SearchIndex, args: SearchDocsArgs): ToolResult
       : "No matches. Try fewer or more general words.";
   }
 
-  return json(payload);
+  return structured(payload);
 }
 
 /** `get_doc`: full markdown for one topic, with a freshness header and helpful errors. */
@@ -195,4 +218,32 @@ export function getDoc(catalog: DocsCatalog, args: GetDocArgs): ToolResult {
     .join(" · ");
 
   return text(`> ${header}\n\n---\n\n${topic.raw.replace(/^\uFEFF/, "")}`);
+}
+
+/** `get_doc` with structured metadata; the markdown stays in `content[0].text`. */
+export function getDocStructured(catalog: DocsCatalog, args: GetDocArgs): ToolResult {
+  const result = getDoc(catalog, args);
+  if (result.isError) return result;
+
+  const service = catalog.services.find(
+    (item) => item.meta.id.toLowerCase() === (args.service ?? "").trim().toLowerCase(),
+  );
+  const topic = service?.topics.find(
+    (item) => item.topic.toLowerCase() === (args.topic ?? "").trim().toLowerCase(),
+  );
+  if (!service || !topic) return result;
+
+  return {
+    ...result,
+    structuredContent: {
+      service: service.meta.id,
+      topic: topic.topic,
+      title: topic.title,
+      version: service.meta.version,
+      lastVerified: service.meta.lastVerified,
+      officialUrl: service.meta.officialUrl,
+      uri: docUri(service.meta.id, topic.topic),
+      content: result.content[0]?.text ?? "",
+    },
+  };
 }

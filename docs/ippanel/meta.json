@@ -1,0 +1,10 @@
+{
+  "id": "ippanel",
+  "name": "IPPanel",
+  "faName": "آی‌پی‌پنل",
+  "category": "sms",
+  "version": "Edge API v1",
+  "lastVerified": "2026-12-17",
+  "officialUrl": "https://ippanelcom.github.io/Edge-Document/",
+  "tags": ["sms", "پیامک", "ippanel", "edge", "pattern", "otp", "iran"]
+}

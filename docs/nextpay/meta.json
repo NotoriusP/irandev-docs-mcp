@@ -1,0 +1,10 @@
+{
+  "id": "nextpay",
+  "name": "NextPay",
+  "faName": "نکست پی",
+  "category": "payment",
+  "version": "Direct Gateway v1",
+  "lastVerified": "2026-12-17",
+  "officialUrl": "https://nextpay.org/nx/docs",
+  "tags": ["payment", "gateway", "درگاه پرداخت", "نکست پی", "nextpay", "refund", "iran"]
+}

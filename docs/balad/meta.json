@@ -1,0 +1,10 @@
+{
+  "id": "balad",
+  "name": "Balad",
+  "faName": "بلد",
+  "category": "maps",
+  "version": "Search v5 / Reverse v1",
+  "lastVerified": "2026-12-17",
+  "officialUrl": "https://services.balad.ir/dashboard/docs",
+  "tags": ["maps", "geocoding", "search", "نقشه", "بلد", "iran"]
+}

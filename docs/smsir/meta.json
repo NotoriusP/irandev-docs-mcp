@@ -1,0 +1,10 @@
+{
+  "id": "smsir",
+  "name": "SMS.ir",
+  "faName": "اس‌ام‌اس دات آی‌آر",
+  "category": "sms",
+  "version": "REST API v1",
+  "lastVerified": "2026-12-17",
+  "officialUrl": "https://sms.ir/rest-api/",
+  "tags": ["sms", "پیامک", "sms.ir", "otp", "verify", "پنل پیامکی", "iran"]
+}

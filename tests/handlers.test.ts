@@ -219,6 +219,17 @@ describe("real Iranian service docs", () => {
     ["نوبیتکس Nobitex-Signature", "nobitex"],
     ["ملی پیامک BodyId", "melipayamak"],
     ["ویرا آوانگار", "vira"],
+    ["VERIFY sms.ir api", "smsir"],
+    ["yes_money_back nextpay", "nextpay"],
+    ["SendOtpWithParams", "ghasedak"],
+    ["edge.ippanel message_outbox_ids", "ippanel"],
+    ["fast-reverse plaque", "mapir"],
+    ["reverse-geocoding.services.balad.ir", "balad"],
+    ["hector web markets", "wallex"],
+    ["buys_sells pair_id", "ramzinex"],
+    ["bitpin mth orderbook", "bitpin"],
+    ["tapi.bale.ai webhook", "bale"],
+    ["botapi.rubika.ir inline_keypad", "rubika"],
   ])("ranks %s under %s", (query, service) => {
     const payload = JSON.parse(
       textOf(searchDocs(realIndex, { query })),
