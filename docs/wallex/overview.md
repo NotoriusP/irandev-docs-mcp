@@ -37,6 +37,13 @@ x-api-key: YOUR_API_KEY
 
 > برای معامله با حساب اعتبار معاملاتی باید از API-Key همان حساب استفاده کنی؛ کلید حساب اصلی روی آن اثر ندارد.
 
+## مسیرهای نمونه
+
+- لیست بازارها: `GET /hector/web/v1/markets`
+- عمق یک بازار: `GET /v1/depth?symbol=BTCUSDT`
+- موجودی کیف پول: `GET /v1/account/balances`
+- ثبت سفارش اسپات: `POST /v1/account/orders`
+
 ## شکل پاسخ
 
 همهٔ پاسخ‌ها سه بخش دارند:
