@@ -1,6 +1,6 @@
 {
   "name": "irandev-docs-mcp",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Local-first, offline MCP server that serves clean, versioned documentation for Iranian developer services.",
   "type": "module",
   "license": "MIT",
@@ -43,6 +43,8 @@
     "test:watch": "vitest",
     "start": "node dist/index.js",
     "dev": "tsx src/index.ts",
+    "new-service": "tsx src/new-service.ts",
+    "validate-docs": "tsx src/validate-docs.ts",
     "prepublishOnly": "npm run typecheck && npm run build && npm test"
   },
   "dependencies": {

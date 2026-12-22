@@ -24,6 +24,8 @@ export interface SearchChunk {
   serviceFaName?: string;
   /** Service tags, from meta.json. */
   serviceTags?: string[];
+  /** Service lastVerified date, from meta.json. */
+  serviceLastVerified?: string;
 }
 
 export interface SearchResult {
@@ -38,6 +40,8 @@ export interface SearchResult {
 export interface SearchOptions {
   /** Restrict results to one service id. */
   service?: string;
+  /** Restrict results to one topic id, e.g. `errors`. */
+  topic?: string;
   /** Maximum number of results (1-20, defaults to 5). */
   limit?: number;
 }
@@ -240,6 +244,16 @@ export class SearchIndex {
     return [...new Set(this.chunks.map((item) => item.chunk.service))].sort();
   }
 
+  /** Topic ids present in the index, sorted for stable output. */
+  get topicIds(): string[] {
+    return [...new Set(this.chunks.map((item) => item.chunk.topic))].sort();
+  }
+
+  /** lastVerified of a service, taken from its chunks. */
+  lastVerifiedOf(serviceId: string): string | undefined {
+    return this.chunks.find((item) => item.chunk.service === serviceId)?.chunk.serviceLastVerified;
+  }
+
   search(query: string, options: SearchOptions = {}): SearchResult[] {
     const terms = queryTermWeights(query);
     if (terms.size === 0 || this.chunks.length === 0) return [];
@@ -252,6 +266,7 @@ export class SearchIndex {
 
     for (const item of this.chunks) {
       if (options.service && item.chunk.service !== options.service) continue;
+      if (options.topic && item.chunk.topic !== options.topic) continue;
 
       let score = 0;
       for (const [term, weight] of terms) {

@@ -34,7 +34,7 @@ APIهای ایرانی و کاملاً روی سیستم خودت.
 
 ## سرویس‌های پشتیبانی‌شده
 
-کاتالوگ همراه پروژه ۳۰ سرویس و ۱۳۸ تاپیک دارد:
+کاتالوگ همراه پروژه ۳۵ سرویس و ۱۶۱ تاپیک دارد (سرویس‌های API و راهنماها):
 
 | سرویس                | دسته    | نسخه                  | تاپیک‌ها                                                                  |
 | -------------------- | ------- | --------------------- | ------------------------------------------------------------------------- |
@@ -68,6 +68,11 @@ APIهای ایرانی و کاملاً روی سیستم خودت.
 | NextPay (نکست پی)      | payment | Direct Gateway v1    | `overview`، `payment-request`، `verify-and-inquiry`، `refund`، `errors` |
 | Bale (بله)             | messaging | Bot API (Telegram-compatible) | `overview`، `updates-and-webhook`، `send-message`، `errors` |
 | Rubika (روبیکا)        | messaging | Bot API v3         | `overview`، `send-message`، `updates-and-webhook`، `files-and-commands`، `errors` |
+| Guides (راهنمای مشترک) | guide     | 1.0.0              | `currency-units`، `jalali-dates`، `verify-vs-settle`، `idempotency`، `webhook-signatures`، `gateway-migration` |
+| Telegram (تلگرام)      | messaging | Bot API (2026)     | `overview`، `send-message`، `updates-and-webhook`، `errors`             |
+| Soroush Plus (سروش‌پلاس) | messaging | Bot API (2026)   | `overview`، `bot-methods`، `webhook`، `errors`                          |
+| Eitaa (ایتا)           | messaging | Mini App SDK v1.6  | `overview`، `webapp-sdk`، `authorization`، `errors`                     |
+| Divar (دیوار)          | marketplace | Kenar API v1/v2  | `overview`، `api-keys`، `oauth`، `events`، `errors`                     |
 
 هر پوشهٔ سرویس یک `meta.json` دارد با شناسه، نام انگلیسی/فارسی، دسته، نسخه، تاریخ
 `lastVerified`، آدرس مستندات رسمی و تگ‌ها؛ به‌علاوه یک فایل markdown برای هر تاپیک.
@@ -77,10 +82,15 @@ APIهای ایرانی و کاملاً روی سیستم خودت.
 | ابزار           | ورودی                         | کاربرد                                                                                                                              |
 | --------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `list_services` | `category?`                   | لیست همهٔ سرویس‌ها با متادیتا و شناسهٔ تاپیک‌ها. فیلتر اختیاری مثل `payment`، `sms`، `cloud`، `maps`، `ai`، `app-store`، `banking`، `crypto` یا `messaging`.                          |
-| `search_docs`   | `query`، `service?`، `limit?`  | جست‌وجوی BM25 روی متن نرمال‌شده، سرتیترها و کلیدواژه‌ها. `limit` بین ۱ تا ۲۰ (پیش‌فرض ۵)؛ `service` نتایج را به یک سرویس محدود می‌کند. |
+| `search_docs`   | `query`، `service?`، `topic?`، `limit?`  | جست‌وجوی BM25 روی متن نرمال‌شده، سرتیترها و کلیدواژه‌ها. `limit` بین ۱ تا ۲۰ (پیش‌فرض ۵)؛ `service` نتایج را به یک سرویس و `topic` به یک تاپیک (مثلاً `errors`) محدود می‌کند. |
 | `get_doc`       | `service`، `topic`            | متن کامل markdown یک تاپیک، همراه با سرصفحهٔ نسخه و تازگی. شناسهٔ نامعتبر خطایی با لیست گزینه‌های معتبر برمی‌گرداند.                    |
+| `compare_docs`  | `services`، `topic?`، `query?`، `includeContent?` | مقایسهٔ کنار همِ یک تاپیک مشترک (یا بهترین تاپیک هر سرویس مطابق `query`) در حداکثر ۸ سرویس: متادیتا، بخش‌ها، endpointها و لینک‌ها؛ سرویس یا تاپیک ناموجود صریح گزارش می‌شود. |
 
-هر سه ابزار فقط‌خواندنی هستند و annotationهای MCP (`readOnlyHint`، `idempotentHint`) دارند. علاوه بر متن JSON، خروجی ساختاریافته هم برمی‌گردانند تا کلاینت‌های دارای پشتیبانی output schema نتیجهٔ تایپ‌دار بگیرند.
+هر چهار ابزار فقط‌خواندنی هستند و annotationهای MCP (`readOnlyHint`، `idempotentHint`) دارند. علاوه بر متن JSON، خروجی ساختاریافته هم برمی‌گردانند تا کلاینت‌های دارای پشتیبانی output schema نتیجهٔ تایپ‌دار بگیرند.
+
+### هشدار کهنگی
+
+هر سرویس `lastVerified` دارد. وقتی این تاریخ از آستانه قدیمی‌تر شود (پیش‌فرض ۹۰ روز)، `get_doc` هشدار را به سرصفحهٔ سند اضافه می‌کند و خروجی ساختاریافته `ageDays`/`stale` را می‌آورد؛ `search_docs` هم هر نتیجه را با `lastVerified`/`stale` علامت می‌زند و اگر چیزی کهنه باشد یادداشت اضافه می‌کند. آستانه با `IRANDEV_STALE_DAYS` (به روز) قابل تغییر است.
 
 ### منابع MCP
 
@@ -90,8 +100,21 @@ APIهای ایرانی و کاملاً روی سیستم خودت.
 | --- | --- | --- |
 | کاتالوگ سرویس‌ها | `irandev://services` | لیست JSON سرویس‌ها، دسته‌ها و شناسهٔ تاپیک‌ها |
 | تاپیک مستندات | `irandev://docs/{service}/{topic}` | متن کامل markdown یک تاپیک |
+| جست‌وجوی کد خطا | `irandev://errors/{code}` | همهٔ سرویس‌هایی که کد را مستند کرده‌اند (`-50`، `101`، `412`…) همراه با خط منطبق؛ متغیر `code` از کدهای شناخته‌شده تکمیل می‌شود |
 
 نتیجهٔ `search_docs` برای هر هیت، URI منبع را هم برمی‌گرداند و قالب تاپیک از تکمیل خودکار `service` و `topic` پشتیبانی می‌کند. سرور هنگام handshake هم یک راهنمای کوتاه مصرف می‌فرستد.
+
+### پرامپت‌های MCP
+
+سه قالب پرامپت آماده هم ثبت شده‌اند که کلاینت می‌تواند به‌عنوان اسلش-کامند نشان دهد. هر کدام دو آرگومان اختیاری `service` و `task` می‌گیرد و همان مسیر `list_services → search_docs → get_doc` را با تاپیک‌هایی که برای آن کار مهم‌اند ترکیب می‌کند:
+
+| پرامپت | برای |
+| --- | --- |
+| `integrate-payment-gateway` | ساخت پرداخت، ریدایرکت، callback، verify سمت سرور و همهٔ کدهای خطا |
+| `send-otp` | ارسال و بررسی کد یک‌بارمصرف با قالب پیامک، انقضا، محدودیت تلاش و خطاها |
+| `verify-webhook` | اعتبارسنجی callback/وب‌هوک (امضا یا توکن)، idempotency و لاگ امن |
+
+آرگومان `service` از تکمیل خودکار کاتالوگ پشتیبانی می‌کند. متن پرامپت عمداً هیچ endpoint ای را از پیش نمی‌نویسد؛ همیشه از مستندات همین کاتالوگ خوانده می‌شود تا کهنه نشود.
 
 ## پیش‌نیازها
 
@@ -250,7 +273,20 @@ npm run build      # ساخت dist/
 npm test           # اجرای vitest
 npm run test:watch # vitest در حالت watch
 npm start          # اجرای سرور بیلدشده
+npm run new-service -- <id> # ساخت اسکلت docs/<id>/ (پایین را ببین)
+npm run validate-docs      # بررسی ساختار meta.json و frontmatter (در CI اجرا می‌شود)
 ```
+
+### افزودن سرویس جدید
+
+`new-service` فایل `docs/<id>/meta.json` و برای هر مقدار `--topics` (پیش‌فرض `overview,errors`) یک تاپیک markdown می‌سازد و هرگز فایل موجود را بازنویسی نمی‌کند:
+
+```bash
+npm run new-service -- acme --name "Acme Pay" --fa-name "آکمه" --category payment \
+  --url https://docs.acme.ir --topics overview,errors,payment-request
+```
+
+بعد هر تاپیک را از داک رسمی پر کن، `lastVerified` را به‌روز کن و `npm run typecheck && npm test` بزن.
 
 اجرای سرور بیلدشده روی پوشهٔ دلخواه مستندات:
 

@@ -1,0 +1,10 @@
+{
+  "id": "telegram",
+  "name": "Telegram Bot API",
+  "faName": "تلگرام (Bot API)",
+  "category": "messaging",
+  "version": "Bot API (2026)",
+  "lastVerified": "2026-12-22",
+  "officialUrl": "https://core.telegram.org/bots/api",
+  "tags": ["messaging", "bot", "telegram", "تلگرام", "webhook", "iran"]
+}

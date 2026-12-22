@@ -35,7 +35,7 @@ the exact page instead of guessing.
 
 ## Supported services
 
-The bundled catalog contains 30 services and 138 topics:
+The bundled catalog contains 35 services and 161 topics (API services plus cross-service guides):
 
 | Service            | Category | Version               | Topics                                                                   |
 | ------------------ | -------- | --------------------- | ------------------------------------------------------------------------ |
@@ -69,6 +69,11 @@ The bundled catalog contains 30 services and 138 topics:
 | NextPay (نکست پی)   | payment  | Direct Gateway v1     | `overview`, `payment-request`, `verify-and-inquiry`, `refund`, `errors`   |
 | Bale (بله)          | messaging | Bot API (Telegram-compatible) | `overview`, `updates-and-webhook`, `send-message`, `errors`     |
 | Rubika (روبیکا)     | messaging | Bot API v3            | `overview`, `send-message`, `updates-and-webhook`, `files-and-commands`, `errors` |
+| Guides (راهنمای مشترک) | guide | 1.0.0              | `currency-units`, `jalali-dates`, `verify-vs-settle`, `idempotency`, `webhook-signatures`, `gateway-migration` |
+| Telegram (تلگرام)   | messaging | Bot API (2026)     | `overview`, `send-message`, `updates-and-webhook`, `errors`              |
+| Soroush Plus (سروش‌پلاس) | messaging | Bot API (2026) | `overview`, `bot-methods`, `webhook`, `errors`                           |
+| Eitaa (ایتا)        | messaging | Mini App SDK v1.6  | `overview`, `webapp-sdk`, `authorization`, `errors`                      |
+| Divar (دیوار)       | marketplace | Kenar API v1/v2  | `overview`, `api-keys`, `oauth`, `events`, `errors`                      |
 
 Each service folder has a `meta.json` with its id, English/Persian name, category, version,
 `lastVerified` date, official URL and tags, plus one markdown file per topic.
@@ -78,10 +83,14 @@ Each service folder has a `meta.json` with its id, English/Persian name, categor
 | Tool            | Input                        | What it does                                                                                                                        |
 | --------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `list_services` | `category?`                  | Lists every service with metadata and topic ids. Optional filter such as `payment`, `sms`, `cloud`, `maps`, `ai`, `app-store`, `banking`, `crypto` or `messaging`.                  |
-| `search_docs`   | `query`, `service?`, `limit?` | BM25 search over normalized text, headings and keywords. `limit` is 1-20 (default 5); `service` restricts results to one service id. |
-| `get_doc`       | `service`, `topic`           | Returns the full markdown of one topic with a version/freshness header. Unknown ids return an error listing valid services/topics.  |
+| `search_docs`   | `query`, `service?`, `topic?`, `limit?` | BM25 search over normalized text, headings and keywords. `limit` is 1-20 (default 5); `service` restricts results to one service id and `topic` to one topic id (e.g. `errors`). |
+| `get_doc`       | `service`, `topic`           | Returns the full markdown of one topic with a version/freshness header. Unknown ids return an error listing valid services/topics.  || `compare_docs`  | `services`, `topic?`, `query?`, `includeContent?` | Side-by-side comparison of the same topic (or the best topic per service for `query`) across up to 8 services: metadata, sections, endpoints and links; missing services/topics are reported. |
 
-All three tools are read-only and declare MCP annotations (`readOnlyHint`, `idempotentHint`). They also return structured content alongside the JSON text, so clients with output-schema support get typed results.
+All four tools are read-only and declare MCP annotations (`readOnlyHint`, `idempotentHint`). They also return structured content alongside the JSON text, so clients with output-schema support get typed results.
+
+### Freshness warnings
+
+Every service declares `lastVerified`. When that date is older than a threshold (90 days by default), `get_doc` adds a warning to the document header and the structured result carries `ageDays`/`stale`; `search_docs` marks each result with `lastVerified`/`stale` and adds a note when any hit is stale. Change the threshold with `IRANDEV_STALE_DAYS` (in days).
 
 ### MCP resources
 
@@ -91,8 +100,21 @@ The documentation is also exposed as resources, so clients can browse or attach 
 | --- | --- | --- |
 | Service catalog | `irandev://services` | JSON list of services, categories and topic ids |
 | Documentation topic | `irandev://docs/{service}/{topic}` | Full markdown of one topic |
+| Error code lookup | `irandev://errors/{code}` | Every service that documents the code (`-50`, `101`, `412` …), with the matching line; the `code` variable completes from known codes |
 
 `search_docs` results include the resource URI for each hit, and the topic template supports argument completion for `service` and `topic`. The server also sends short usage instructions during the MCP handshake.
+
+### MCP prompts
+
+Three reusable prompt templates are registered, so clients can offer them as slash commands. Each takes the optional arguments `service` and `task`, and combines the `list_services → search_docs → get_doc` workflow with the topics that matter for the job:
+
+| Prompt | For |
+| --- | --- |
+| `integrate-payment-gateway` | Creating a payment, redirect, callback, server-side verify and every documented error code |
+| `send-otp` | Sending and checking a one-time code: provider template, expiry, retry limits, errors |
+| `verify-webhook` | Validating a callback/webhook (signature or token), idempotency and safe logging |
+
+The `service` argument supports catalog autocompletion. The prompt text deliberately never hardcodes an endpoint: it always comes from this catalog's docs, so it cannot go stale.
 
 ## Requirements
 
@@ -250,7 +272,20 @@ npm run build      # emit dist/
 npm test           # vitest run
 npm run test:watch # vitest in watch mode
 npm start          # run the built server
+npm run new-service -- <id> # scaffold docs/<id>/ (see below)
+npm run validate-docs      # check meta.json/frontmatter structure (runs in CI)
 ```
+
+### Adding a service
+
+`new-service` writes `docs/<id>/meta.json` and one markdown topic per `--topics` value (default `overview,errors`), and refuses to overwrite existing files:
+
+```bash
+npm run new-service -- acme --name "Acme Pay" --fa-name "آکمه" --category payment \
+  --url https://docs.acme.ir --topics overview,errors,payment-request
+```
+
+Then fill each topic from the official docs, set `lastVerified`, and run `npm run typecheck && npm test`.
 
 Run the built server against a custom docs folder:
 

@@ -89,6 +89,18 @@ describe("SearchIndex", () => {
     expect(results.every((result) => result.service === "other-service")).toBe(true);
   });
 
+  it("filters by topic and exposes the topic ids", () => {
+    expect(index.topicIds).toEqual(["auth", "payment-request", "sms"]);
+    const results = index.search("درخواست", { topic: "payment-request" });
+    expect(results.length).toBeGreaterThan(0);
+    expect(results.every((result) => result.topic === "payment-request")).toBe(true);
+
+    const authOnly = index.search("توکن", { service: "sample-gateway", topic: "auth" });
+    expect(authOnly[0]?.topic).toBe("auth");
+
+    expect(index.search("پرداخت", { topic: "auth" })).toEqual([]);
+  });
+
   it("respects the limit", () => {
     expect(index.search("ارسال", { limit: 1 })).toHaveLength(1);
   });

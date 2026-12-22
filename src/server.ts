@@ -2,7 +2,9 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import pkg from "../package.json" with { type: "json" };
 import type { DocsCatalog } from "./docs.js";
-import { getDocStructured, listServices, searchDocs } from "./handlers.js";
+import { registerErrorResource } from "./errors.js";
+import { compareDocs, getDocStructured, listServices, searchDocs } from "./handlers.js";
+import { registerPromptTemplates } from "./prompts.js";
 import { registerDocResources } from "./resources.js";
 import { SearchIndex } from "./search.js";
 
@@ -14,6 +16,7 @@ export const SERVER_INSTRUCTIONS = [
   "Offline documentation for Iranian developer APIs.",
   "For a task: call list_services when you do not know the service id; call search_docs with the user's wording (Persian or English) to find the right topic; then call get_doc for that service and topic.",
   "Docs are also exposed as resources: irandev://services for the catalog and irandev://docs/{service}/{topic} for a topic.",
+  "Reusable prompts (integrate-payment-gateway, send-otp, verify-webhook) take a service and a task and lay out the same workflow.",
   "Do not invent endpoints, parameters or error codes. Always answer from the returned documentation, and mention the service version and lastVerified date when it matters.",
 ].join(" ");
 
@@ -46,6 +49,7 @@ const listServicesOutputSchema = {
 const searchDocsOutputSchema = {
   query: z.string(),
   service: z.string().nullable(),
+  topic: z.string().nullable(),
   count: z.number(),
   results: z.array(
     z.object({
@@ -56,6 +60,8 @@ const searchDocsOutputSchema = {
       score: z.number(),
       snippet: z.string(),
       uri: z.string(),
+      lastVerified: z.string(),
+      stale: z.boolean(),
     }),
   ),
   message: z.string().optional(),
@@ -67,9 +73,41 @@ const getDocOutputSchema = {
   title: z.string(),
   version: z.string(),
   lastVerified: z.string(),
+  ageDays: z.number().optional(),
+  stale: z.boolean(),
   officialUrl: z.string(),
   uri: z.string(),
   content: z.string(),
+};
+
+const compareDocsOutputSchema = {
+  topic: z.string().nullable(),
+  query: z.string().nullable(),
+  count: z.number(),
+  entries: z.array(
+    z.object({
+      service: z.string(),
+      faName: z.string(),
+      version: z.string(),
+      lastVerified: z.string(),
+      officialUrl: z.string(),
+      topic: z.string(),
+      title: z.string(),
+      uri: z.string(),
+      links: z.array(z.string()),
+      endpoints: z.array(z.string()),
+      sections: z.array(z.string()),
+      content: z.string().optional(),
+    }),
+  ),
+  missing: z.array(
+    z.object({
+      service: z.string(),
+      reason: z.string(),
+      topics: z.array(z.string()).optional(),
+    }),
+  ),
+  message: z.string().optional(),
 };
 
 /**
@@ -114,6 +152,10 @@ export function createServer(catalog: DocsCatalog): McpServer {
           .string()
           .optional()
           .describe("Optional service id to restrict the search, e.g. \"zarinpal\"."),
+        topic: z
+          .string()
+          .optional()
+          .describe('Optional topic id to restrict the search, e.g. "errors".'),
         limit: z
           .number()
           .int()
@@ -144,7 +186,40 @@ export function createServer(catalog: DocsCatalog): McpServer {
     async (args) => getDocStructured(catalog, args),
   );
 
+  server.registerTool(
+    "compare_docs",
+    {
+      title: "Compare docs",
+      description:
+        "Compare the same topic across several services at once (for example verify-and-inquiry in zarinpal, zibal and idpay), or let a query pick the best topic per service. Returns per-service metadata, section headings, endpoints and links side by side; set includeContent to include the full markdown. Missing services or topics are reported explicitly.",
+      inputSchema: {
+        services: z
+          .array(z.string())
+          .min(1)
+          .max(8)
+          .describe('Service ids to compare, e.g. ["zarinpal", "zibal"].'),
+        topic: z
+          .string()
+          .optional()
+          .describe('Topic id shared by every service, e.g. "verify-and-inquiry".'),
+        query: z
+          .string()
+          .optional()
+          .describe("Used to pick one topic per service when `topic` is omitted."),
+        includeContent: z
+          .boolean()
+          .optional()
+          .describe("Include the full markdown of each topic (default false)."),
+      },
+      outputSchema: compareDocsOutputSchema,
+      annotations: readOnlyAnnotations,
+    },
+    async (args) => compareDocs(catalog, index, args),
+  );
+
   registerDocResources(server, catalog);
+  registerErrorResource(server, catalog);
+  registerPromptTemplates(server, catalog);
 
   return server;
 }

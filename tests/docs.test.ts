@@ -9,6 +9,7 @@ import {
   parseFrontmatter,
   splitIntoChunks,
 } from "../src/docs.js";
+import { SearchIndex } from "../src/search.js";
 
 const docsRoot = fileURLToPath(new URL("./fixtures/docs", import.meta.url));
 const tempDirs: string[] = [];
@@ -187,6 +188,74 @@ describe("loadDocs", () => {
   });
 });
 
+describe("shared guides", () => {
+  const realRoot = fileURLToPath(new URL("../docs", import.meta.url));
+  const catalog = loadDocs(realRoot);
+  const guides = catalog.services.find((service) => service.meta.id === "guides");
+  const guide = (topic: string): string =>
+    guides?.topics.find((item) => item.topic === topic)?.content ?? "";
+
+  it("ships the cross-service guides under one service", () => {
+    expect(guides?.meta.category).toBe("guide");
+    expect(guides?.topics.map((topic) => topic.topic)).toEqual([
+      "currency-units",
+      "gateway-migration",
+      "idempotency",
+      "jalali-dates",
+      "verify-vs-settle",
+      "webhook-signatures",
+    ]);
+  });
+
+  it.each([
+    ["currency-units", /تومان/],
+    ["currency-units", /ریال/],
+    ["jalali-dates", /jalaali-js/],
+    ["verify-vs-settle", /idempotent/],
+    ["idempotency", /unique/],
+    ["webhook-signatures", /timingSafeEqual/],
+    ["webhook-signatures", /hmac/i],
+    ["gateway-migration", /trackId/],
+    ["gateway-migration", /paymentCode/],
+    ["gateway-migration", /تومان/],
+  ])("guide %s covers %s", (topic, pattern) => {
+    expect(guide(topic)).toMatch(pattern);
+  });
+
+  it("keeps the migration map consistent with the real gateway docs", () => {
+    const catalog = loadDocs(realRoot);
+    const topicOf = (service: string, topic: string): string =>
+      catalog.services
+        .find((item) => item.meta.id === service)
+        ?.topics.find((item) => item.topic === topic)?.content ?? "";
+
+    // Fields named in the map must exist in the gateway docs.
+    for (const [service, field] of [
+      ["zarinpal", "authority"],
+      ["zibal", "trackId"],
+      ["idpay", "order_id"],
+      ["vandar", "transId"],
+      ["nextpay", "trans_id"],
+      ["jibit", "purchaseId"],
+      ["payping", "paymentCode"],
+    ] as const) {
+      const docs = topicOf(service, "payment-request") + topicOf(service, "verify-and-inquiry");
+      expect(docs, `${service} mentions ${field}`).toContain(field);
+    }
+
+    // Unit claims: payping is toman, zibal is rial.
+    expect(topicOf("payping", "payment-request")).toContain("تومان");
+    expect(topicOf("zibal", "payment-request")).toContain("ریال");
+  });
+
+  it("is searchable alongside the services", () => {
+    const index = new SearchIndex(catalog.chunks);
+    const hit = index.search("وب‌هوک امضا")[0];
+    expect(hit?.service).toBe("guides");
+    expect(hit?.topic).toBe("webhook-signatures");
+  });
+});
+
 describe("real service docs", () => {
   const realRoot = fileURLToPath(new URL("../docs", import.meta.url));
 
@@ -199,9 +268,12 @@ describe("real service docs", () => {
       "bale",
       "bitpin",
       "cafebazaar",
+      "divar",
+      "eitaa",
       "finnotech",
       "gapgpt",
       "ghasedak",
+      "guides",
       "idpay",
       "ippanel",
       "jibit",
@@ -218,6 +290,8 @@ describe("real service docs", () => {
       "ramzinex",
       "rubika",
       "smsir",
+      "soroush",
+      "telegram",
       "vandar",
       "vira",
       "wallex",
@@ -234,6 +308,14 @@ describe("real service docs", () => {
       "payment-request",
       "sandbox",
       "verify-and-inquiry",
+    ]);
+    expect(topicsOf("guides")).toEqual([
+      "currency-units",
+      "gateway-migration",
+      "idempotency",
+      "jalali-dates",
+      "verify-vs-settle",
+      "webhook-signatures",
     ]);
     expect(topicsOf("zibal")).toEqual([
       "errors",
@@ -425,6 +507,31 @@ describe("real service docs", () => {
       "overview",
       "send-message",
       "updates-and-webhook",
+    ]);
+    expect(topicsOf("telegram")).toEqual([
+      "errors",
+      "overview",
+      "send-message",
+      "updates-and-webhook",
+    ]);
+    expect(topicsOf("soroush")).toEqual([
+      "bot-methods",
+      "errors",
+      "overview",
+      "webhook",
+    ]);
+    expect(topicsOf("eitaa")).toEqual([
+      "authorization",
+      "errors",
+      "overview",
+      "webapp-sdk",
+    ]);
+    expect(topicsOf("divar")).toEqual([
+      "api-keys",
+      "errors",
+      "events",
+      "oauth",
+      "overview",
     ]);
   });
 });

@@ -1,7 +1,14 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { loadDocs, type DocsCatalog } from "../src/docs.js";
-import { getDoc, listServices, searchDocs, type ToolResult } from "../src/handlers.js";
+import { loadDocs, splitIntoChunks, type DocsCatalog } from "../src/docs.js";
+import {
+  compareDocs,
+  getDoc,
+  getDocStructured,
+  listServices,
+  searchDocs,
+  type ToolResult,
+} from "../src/handlers.js";
 import { SearchIndex } from "../src/search.js";
 
 const docsRoot = fileURLToPath(new URL("./fixtures/docs", import.meta.url));
@@ -102,6 +109,39 @@ describe("search_docs", () => {
     expect(payload.results.every((result) => result.service === "sample-gateway")).toBe(true);
   });
 
+  it("restricts results to one topic", () => {
+    const payload = JSON.parse(
+      textOf(searchDocs(index, { query: "درخواست", topic: " PAYMENT-REQUEST " })),
+    ) as { topic: string | null; results: Array<{ topic: string }> };
+    expect(payload.topic).toBe("payment-request");
+    expect(payload.results.length).toBeGreaterThan(0);
+    expect(payload.results.every((result) => result.topic === "payment-request")).toBe(true);
+  });
+
+  it("combines the service and topic filters", () => {
+    const payload = JSON.parse(
+      textOf(
+        searchDocs(index, { query: "توکن", service: "sample-gateway", topic: "auth" }),
+      ),
+    ) as { results: Array<{ service: string; topic: string }> };
+    expect(payload.results[0]).toMatchObject({ service: "sample-gateway", topic: "auth" });
+  });
+
+  it("reports an unknown topic with the available topics", () => {
+    const result = searchDocs(index, { query: "پرداخت", topic: "nope" });
+    expect(result.isError).toBe(true);
+    expect(textOf(result)).toContain('Topic "nope" was not found');
+    expect(textOf(result)).toContain("auth");
+  });
+
+  it("names both filters when a scoped search has no matches", () => {
+    const payload = JSON.parse(
+      textOf(searchDocs(index, { query: "zzzz-quasar", service: "sample-gateway", topic: "auth" })),
+    ) as SearchPayload;
+    expect(payload.message).toContain('service "sample-gateway"');
+    expect(payload.message).toContain('topic "auth"');
+  });
+
   it("reports an unknown service explicitly instead of saying no matches", () => {
     const result = searchDocs(index, { query: "پرداخت", service: "zarin-pal" });
     expect(result.isError).toBe(true);
@@ -195,6 +235,191 @@ describe("get_doc BOM handling", () => {
   });
 });
 
+describe("compare_docs", () => {
+  interface ComparePayload {
+    topic: string | null;
+    query: string | null;
+    count: number;
+    entries: Array<{
+      service: string;
+      topic: string;
+      sections: string[];
+      endpoints: string[];
+      links: string[];
+      content?: string;
+    }>;
+    missing: Array<{ service: string; reason: string; topics?: string[] }>;
+  }
+
+  it("compares a shared topic and extracts sections, endpoints and links", () => {
+    const result = compareDocs(catalog, index, {
+      services: ["sample-gateway"],
+      topic: "payment-request",
+    });
+    const payload = result.structuredContent as unknown as ComparePayload;
+
+    expect(payload.count).toBe(1);
+    expect(payload.missing).toEqual([]);
+    const entry = payload.entries[0];
+    expect(entry?.service).toBe("sample-gateway");
+    expect(entry?.topic).toBe("payment-request");
+    expect(entry?.sections).toEqual([
+      "درخواست پرداخت (Payment Request)",
+      "ساخت درخواست",
+      "پاسخ درگاه",
+      "تأیید تراکنش",
+      "خطاهای رایج",
+    ]);
+    expect(entry?.endpoints).toContain("POST /v1/payments");
+    expect(entry?.endpoints).toContain("POST /v1/payments/verify");
+    expect(textOf(result)).toContain("## sample-gateway (درگاه نمونه)");
+    expect(textOf(result)).toContain("Version: 1.0.0");
+  });
+
+  it("picks one topic per service from a query when topic is omitted", () => {
+    const result = compareDocs(catalog, index, {
+      services: ["sample-gateway"],
+      query: "احراز هویت",
+    });
+    const payload = result.structuredContent as unknown as ComparePayload;
+    expect(payload.entries[0]?.topic).toBe("auth");
+  });
+
+  it("includes the full markdown only when includeContent is set", () => {
+    const without = compareDocs(catalog, index, {
+      services: ["sample-gateway"],
+      topic: "auth",
+    });
+    const withContent = compareDocs(catalog, index, {
+      services: ["sample-gateway"],
+      topic: "auth",
+      includeContent: true,
+    });
+
+    const plainEntry = (without.structuredContent as unknown as ComparePayload).entries[0];
+    const fullEntry = (withContent.structuredContent as unknown as ComparePayload).entries[0];
+    expect(plainEntry?.content).toBeUndefined();
+    expect(fullEntry?.content).toContain("Authorization: Bearer");
+  });
+
+  it("reports unknown services and missing topics instead of failing", () => {
+    const result = compareDocs(catalog, index, {
+      services: ["nope", "sample-gateway"],
+      topic: "sandbox",
+    });
+    const payload = result.structuredContent as unknown as ComparePayload;
+
+    expect(payload.count).toBe(0);
+    expect(payload.missing).toHaveLength(2);
+    expect(payload.missing[0]).toMatchObject({ service: "nope", reason: "unknown service" });
+    expect(payload.missing[1]?.service).toBe("sample-gateway");
+    expect(payload.missing[1]?.topics).toEqual(["auth", "payment-request"]);
+    expect(result.isError).toBeUndefined();
+  });
+
+  it("requires services and either topic or query", () => {
+    expect(compareDocs(catalog, index, { services: [], topic: "auth" }).isError).toBe(true);
+    expect(compareDocs(catalog, index, { services: ["sample-gateway"] }).isError).toBe(true);
+    expect(
+      compareDocs(catalog, index, { services: ["sample-gateway"], topic: "auth" }).isError,
+    ).toBeUndefined();
+  });
+
+  it("caps a comparison at 8 services", () => {
+    const many = Array.from({ length: 9 }, () => "sample-gateway");
+    const result = compareDocs(catalog, index, { services: many, topic: "auth" });
+    expect(result.isError).toBe(true);
+    expect(textOf(result)).toContain("8");
+  });
+
+  it("works against real docs: verify across three gateways", () => {
+    const result = compareDocs(realCatalog, realIndex, {
+      services: ["zarinpal", "zibal", "idpay"],
+      topic: "verify-and-inquiry",
+    });
+    const payload = result.structuredContent as unknown as ComparePayload;
+
+    expect(payload.count).toBe(3);
+    expect(payload.missing).toEqual([]);
+    expect(payload.entries.map((entry) => entry.service).sort()).toEqual([
+      "idpay",
+      "zarinpal",
+      "zibal",
+    ]);
+  });
+});
+
+describe("freshness", () => {
+  it("adds lastVerified and stale to every search result", () => {
+    const payload = JSON.parse(
+      textOf(searchDocs(realIndex, { query: "verify", service: "zarinpal" })),
+    ) as { results: Array<{ lastVerified: string; stale: boolean }>; message?: string };
+
+    expect(payload.results.length).toBeGreaterThan(0);
+    for (const result of payload.results) {
+      expect(result.lastVerified).toMatch(/^\d{4}-\d{2}-\d{2}/);
+      expect(typeof result.stale).toBe("boolean");
+    }
+  });
+
+  it("marks an old service as stale and warns in the search message", () => {
+    const topic = {
+      service: "old",
+      topic: "errors",
+      title: "خطاها",
+      keywords: [],
+      raw: "---\ntopic: errors\n---\n# خطاها\n## خطای پرداخت\nپرداخت ناموفق بود.",
+      content: "# خطاها\n## خطای پرداخت\nپرداخت ناموفق بود.",
+      path: "old/errors.md",
+    };
+    const oldCatalog: DocsCatalog = {
+      root: "memory",
+      services: [
+        {
+          meta: {
+            id: "old",
+            name: "Old",
+            faName: "قدیمی",
+            category: "test",
+            version: "1.0.0",
+            lastVerified: "2020-01-01",
+            officialUrl: "",
+            tags: [],
+          },
+          topics: [topic],
+        },
+      ],
+      chunks: splitIntoChunks(topic).map((chunk) => ({
+        ...chunk,
+        serviceLastVerified: "2020-01-01",
+      })),
+    };
+    const docs = new SearchIndex(oldCatalog.chunks);
+
+    const payload = JSON.parse(textOf(searchDocs(docs, { query: "پرداخت" }))) as {
+      results: Array<{ stale: boolean }>;
+      message?: string;
+    };
+    expect(payload.results[0]?.stale).toBe(true);
+    expect(payload.message).toContain("older than the staleness threshold");
+  });
+
+  it("warns in get_doc for stale docs and exposes ageDays", () => {
+    const fresh = getDocStructured(realCatalog, { service: "zarinpal", topic: "errors" });
+    const now = new Date();
+    const ageDays = Math.floor(
+      (now.getTime() - new Date("2026-12-06").getTime()) / (24 * 60 * 60 * 1000),
+    );
+    const structured = fresh.structuredContent as {
+      ageDays?: number;
+      stale: boolean;
+    };
+
+    expect(structured.ageDays).toBeGreaterThanOrEqual(ageDays);
+    expect(typeof structured.stale).toBe("boolean");
+  });
+});
+
 describe("real Iranian service docs", () => {
   it.each([
     ["زرین پال خطای -50", "zarinpal"],
@@ -230,6 +455,10 @@ describe("real Iranian service docs", () => {
     ["bitpin mth orderbook", "bitpin"],
     ["tapi.bale.ai webhook", "bale"],
     ["botapi.rubika.ir inline_keypad", "rubika"],
+    ["X-Telegram-Bot-Api-Secret-Token", "telegram"],
+    ["api.splus.ir bot token", "soroush"],
+    ["Eitaa.WebApp initData", "eitaa"],
+    ["x-api-key divar kenar", "divar"],
   ])("ranks %s under %s", (query, service) => {
     const payload = JSON.parse(
       textOf(searchDocs(realIndex, { query })),

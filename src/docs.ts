@@ -11,6 +11,8 @@ export interface ServiceMeta {
   lastVerified: string;
   officialUrl: string;
   tags: string[];
+  /** Services this general guide applies to (empty/absent = every service). */
+  appliesTo?: string[];
 }
 
 export interface DocTopic {
@@ -28,6 +30,8 @@ export interface DocTopic {
 export interface Service {
   meta: ServiceMeta;
   topics: DocTopic[];
+  /** Path of the service's meta.json, when loaded from disk. */
+  metaPath?: string;
 }
 
 export interface DocsCatalog {
@@ -218,6 +222,7 @@ function readMeta(path: string, fallbackId: string): ServiceMeta {
 
   const record = parsed as Record<string, unknown>;
   const name = asString(record.name) || fallbackId;
+  const appliesTo = asStringArray(record.appliesTo);
   return {
     id: asString(record.id) || fallbackId,
     name,
@@ -227,6 +232,7 @@ function readMeta(path: string, fallbackId: string): ServiceMeta {
     lastVerified: asString(record.lastVerified) || "unknown",
     officialUrl: asString(record.officialUrl),
     tags: asStringArray(record.tags),
+    ...(appliesTo.length > 0 ? { appliesTo } : {}),
   };
 }
 
@@ -304,12 +310,13 @@ export function loadDocs(root: string): DocsCatalog {
           serviceName: meta.name,
           serviceFaName: meta.faName,
           serviceTags: meta.tags,
+          serviceLastVerified: meta.lastVerified,
         })),
       );
     }
 
     topics.sort((left, right) => left.topic.localeCompare(right.topic));
-    services.push({ meta, topics });
+    services.push({ meta, topics, metaPath });
   }
 
   services.sort((left, right) => left.meta.id.localeCompare(right.meta.id));
