@@ -270,6 +270,7 @@ describe("real service docs", () => {
       "cafebazaar",
       "divar",
       "eitaa",
+      "farazsms",
       "finnotech",
       "gapgpt",
       "ghasedak",
@@ -448,6 +449,13 @@ describe("real service docs", () => {
       "verify-and-inquiry",
     ]);
     expect(topicsOf("ghasedak")).toEqual([
+      "errors",
+      "otp-and-pattern",
+      "overview",
+      "reports-and-inbound",
+      "send-sms",
+    ]);
+    expect(topicsOf("farazsms")).toEqual([
       "errors",
       "otp-and-pattern",
       "overview",
