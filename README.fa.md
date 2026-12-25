@@ -34,7 +34,7 @@ APIهای ایرانی و کاملاً روی سیستم خودت.
 
 ## سرویس‌های پشتیبانی‌شده
 
-کاتالوگ همراه پروژه ۳۵ سرویس و ۱۶۱ تاپیک دارد (سرویس‌های API و راهنماها):
+کاتالوگ همراه پروژه ۳۶ سرویس و ۱۶۶ تاپیک دارد (سرویس‌های API و راهنماها):
 
 | سرویس                | دسته    | نسخه                  | تاپیک‌ها                                                                  |
 | -------------------- | ------- | --------------------- | ------------------------------------------------------------------------- |
@@ -64,6 +64,7 @@ APIهای ایرانی و کاملاً روی سیستم خودت.
 | Bitpin (بیت‌پین)       | crypto  | API v1               | `overview`، `market-data`، `auth-and-tokens`، `errors` |
 | SMS.ir (اس‌ام‌اس دات آی‌آر) | sms | REST API v1        | `overview`، `send-sms`، `verify-and-pattern`، `reports-and-inbound`، `errors` |
 | Ghasedak (قاصدک)       | sms     | REST API v1          | `overview`، `send-sms`، `otp-and-pattern`، `reports-and-inbound`، `errors` |
+| Faraz SMS (فراز اس‌ام‌اس) | sms    | REST API v1          | `overview`، `send-sms`، `otp-and-pattern`، `reports-and-inbound`، `errors` |
 | IPPanel (آی‌پی‌پنل)    | sms     | Edge API v1          | `overview`، `send-sms`، `pattern-and-otp`، `reports`، `errors` |
 | NextPay (نکست پی)      | payment | Direct Gateway v1    | `overview`، `payment-request`، `verify-and-inquiry`، `refund`، `errors` |
 | Bale (بله)             | messaging | Bot API (Telegram-compatible) | `overview`، `updates-and-webhook`، `send-message`، `errors` |

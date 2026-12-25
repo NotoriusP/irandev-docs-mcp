@@ -447,6 +447,8 @@ describe("real Iranian service docs", () => {
     ["VERIFY sms.ir api", "smsir"],
     ["yes_money_back nextpay", "nextpay"],
     ["SendOtpWithParams", "ghasedak"],
+    ["فراز اس ام اس Api-Key", "farazsms"],
+    ["farazsms /ws/v1/sms/pattern", "farazsms"],
     ["edge.ippanel message_outbox_ids", "ippanel"],
     ["fast-reverse plaque", "mapir"],
     ["reverse-geocoding.services.balad.ir", "balad"],

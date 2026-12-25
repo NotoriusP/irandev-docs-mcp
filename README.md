@@ -35,7 +35,7 @@ the exact page instead of guessing.
 
 ## Supported services
 
-The bundled catalog contains 35 services and 161 topics (API services plus cross-service guides):
+The bundled catalog contains 36 services and 166 topics (API services plus cross-service guides):
 
 | Service            | Category | Version               | Topics                                                                   |
 | ------------------ | -------- | --------------------- | ------------------------------------------------------------------------ |
@@ -65,6 +65,7 @@ The bundled catalog contains 35 services and 161 topics (API services plus cross
 | Bitpin (بیت‌پین)    | crypto   | API v1                | `overview`, `market-data`, `auth-and-tokens`, `errors`                   |
 | SMS.ir (اس‌ام‌اس دات آی‌آر) | sms | REST API v1        | `overview`, `send-sms`, `verify-and-pattern`, `reports-and-inbound`, `errors` |
 | Ghasedak (قاصدک)    | sms      | REST API v1           | `overview`, `send-sms`, `otp-and-pattern`, `reports-and-inbound`, `errors` |
+| Faraz SMS (فراز اس‌ام‌اس) | sms | REST API v1        | `overview`, `send-sms`, `otp-and-pattern`, `reports-and-inbound`, `errors` |
 | IPPanel (آی‌پی‌پنل) | sms      | Edge API v1           | `overview`, `send-sms`, `pattern-and-otp`, `reports`, `errors`           |
 | NextPay (نکست پی)   | payment  | Direct Gateway v1     | `overview`, `payment-request`, `verify-and-inquiry`, `refund`, `errors`   |
 | Bale (بله)          | messaging | Bot API (Telegram-compatible) | `overview`, `updates-and-webhook`, `send-message`, `errors`     |
